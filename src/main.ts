@@ -2,7 +2,7 @@ import {detailRange} from './core/model'
 import * as T from 'three'
 import {district} from './world/district'
 import {clamp,delta,step,cast} from './core/math'
-import {rider} from './player/rider'
+import {controller} from './player/controller'
 import {physics} from './core/sim'
 async function start(){
 const canvas=document.querySelector('canvas')!
@@ -16,30 +16,20 @@ const sun=new T.DirectionalLight('#ffdcad',2.24);sun.castShadow=true;sun.shadow.
 Object.assign(sun.shadow.camera,{left:-44,right:44,bottom:-44,top:44,near:.1,far:200})
 sun.shadow.normalBias=.055;sun.shadow.bias=-.0004;scene.add(hemi,sun,sun.target)
 const {walls}=district(scene),lod=detailRange(scene)
-const player=rider();scene.add(player.root)
-const sim=await physics(walls)
+const player=await controller(scene,walls),{c,pos}=player
 const keys=new Set<string>()
-let yaw=Math.PI/2,pitch=.21,heading=yaw,phase=0
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 resize();window.onresize=resize
-window.onkeydown=e=>keys.add(e.code);window.onkeyup=e=>keys.delete(e.code)
+window.onkeydown=e=>{keys.add(e.code);if(e.code==="KeyE"&&!e.repeat)player.interact()};window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>keys.clear()
-canvas.onpointermove=e=>{if(e.buttons){yaw-=e.movementX*.006;pitch=clamp(pitch+e.movementY*.004,-.09,.95)}}
+canvas.onpointermove=e=>{if(e.buttons){c.look=2;c.yaw-=e.movementX*.006;c.pitch=clamp(c.pitch+e.movementY*.004,-.09,.95)}}
 function tick(){
  const up=+keys.has('KeyW')-+keys.has('KeyS'),side=+keys.has('KeyA')-+keys.has('KeyD')
- const speed=(up||side)?(keys.has('ShiftLeft')?7.3:3.6):0
- if(speed)heading+=delta(yaw+Math.atan2(side,up),heading)*.27
- const grounded=sim.body.translation().y<.93
- sim.body.setLinvel({x:Math.sin(heading)*speed,z:Math.cos(heading)*speed,y:grounded&&keys.has('Space')?6:sim.body.linvel().y},true)
- sim.world.step()
- const p=sim.body.translation()
- player.root.position.set(p.x,p.y-.9,p.z);player.root.rotation.y=heading
- phase+=speed*step*1.98;player.animate(phase,speed,!grounded)
+ player.move(up,side,keys.has('ShiftLeft'),keys.has('Space'),0)
 }
 function render(){
- const p=player.root.position,r=cast(p,yaw+Math.PI,5,walls)
- camera.position.set(p.x-r*Math.sin(yaw),p.y+1.43+r*Math.tan(pitch),p.z-r*Math.cos(yaw))
- camera.lookAt(p.x,p.y+1.38,p.z)
+ player.follow(camera,.034)
+ const p=pos
  if(sun.target.position.distanceTo(p)>10){sun.position.set(p.x+38,51,p.z-34);sun.target.position.copy(p);renderer.shadowMap.needsUpdate=true}
  lod(camera);renderer.render(scene,camera)
 }

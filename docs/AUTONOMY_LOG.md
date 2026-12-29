@@ -13,3 +13,15 @@ Inspected the initial frame and the corrected street in Chromium. Five changes f
 5. Blank end walls faced the avenues. Wrapped shop art onto the ends.
 
 Movement uses a fixed 60 Hz Rapier capsule. Camera tests use oriented slabs expanded past the near plane. Shadows are cached around the player and moving objects use contact shading.
+
+## M2 · Chase camera
+
+Inspected the mounted scooter view.
+
+1. Parked auto blocked the first acceleration. Moved it out and turned the scooter toward the lane.
+2. Cached shadows would stay behind on departure. Use mobile contact shadows for the fleet.
+3. Tail lamp blended with the paint. Enlarged it and added a highlight.
+4. Flat rickshaw roof needed seams. Added rear frame rods.
+5. The rider obscured immediate obstacles. Raised the follow boom and lowered the aim slightly.
+
+Vehicle speeds, steering, slip, rebound, wear and suspension are arcade simulations. The player switches the size of the Rapier contact hull when boarding. It approximates the long vehicle bodies. Remote push dry run could not read a GitHub username. Continue with the local clone and prepare a portable history.
