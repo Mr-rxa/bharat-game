@@ -1,3 +1,21 @@
+# Verification of BHARAT · Delhi Streets
+
+Tested locally on Linux with system Chromium, Playwright and SwiftShader. Measurements below refer to the new expansion. The separate Monsoon Circle report follows.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 12 passed. Two new tests cover graph continuity to all marked places, heading conversion, job progression and save recovery. |
+| `npm run build` and `npm run smoke` | Strict TypeScript and Vite passed. The raw web payload was 3,606,347 bytes. The 844 × 390 production page entered Inner Circle with no console errors and neither debug hook in the output. |
+| `npm run e2e` | Eight cases passed across 390 × 844 and 1920 × 1080 in the first complete run. The story bot ran the full route in each viewport. Delhi tests drive forward, change cameras, check the Street View URL, set a GPS pin, start a job, trigger win and timeout, check saved records, preview all four reactions and import a clip. They move directly between job gates to check events. They do not simulate driving every route. |
+| `npm run offline` | Built a single 3,618,084-byte HTML file. Loaded over localhost, opened the map, checked the outgoing Street View coordinates and started Circle Sprint with both QA hooks absent and zero console errors. This managed browser blocks direct file URLs. |
+| Map review | Imported 547 road sections, 948 building outlines and 15 green areas. Compared desktop and phone captures of the title, first person, third person and the city map. [See the final build](qa/Delhi.jpg). |
+
+
+**Soak check.** `CHROME_PATH=/usr/bin/chromium node tests/delhi-soak.mjs` ran 36,000 fixed ticks, or 600 seconds of simulated time, at 20 sampled positions using 11 different locations. [Samples](qa/delhi-soak.json) show a peak of 72 draw calls and 98,782 triangles in the main pass. The longest stopped traffic timer was 18.0 seconds. After garbage collection the JS heap rose from 30.44 MB at 330 seconds to 30.57 MB at 600 seconds, within the test threshold. The renderer cached additional geometry as areas came into view. There were no browser errors. This is an accelerated simulation, not a sustained frame-rate measurement. Physical phone and laptop frame rates remain unmeasured.
+
+**Additional interaction check.** A separate Playwright run used the live physics to drift in an open area and earn ₹54, placed a stopped traffic vehicle within reach, pressed E and confirmed the SUV and one-star pursuit. The browser fired playback events for the pursuit and all four effect previews without console errors. This browser exposed zero speech voices. The generated stings were reviewed by ear. Device-dependent speech pronunciation is unverified. No Google panoramas were fetched by the tests.
+
+
 # Verification of BHARAT · Monsoon Circle
 
 ## Release candidate
