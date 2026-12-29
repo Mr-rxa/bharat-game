@@ -1,0 +1,58 @@
+import {$} from './hud'
+import {Settings,key,write} from '../save'
+import {Progress,upgrade,story} from '../missions/story'
+export function dialogs(prefs:Settings,s:Progress,play:()=>void,pause:()=>void,reset:()=>void,save:()=>boolean,apply:()=>void,home:()=>void){
+ const h=(en:string,hi:string)=>prefs.lang?hi:en
+ const overlay=$('overlay')
+ function open(label:string,title:string,desc:string){
+ overlay.hidden=false;overlay.className=''
+ overlay.innerHTML='<section class="dialog"><small>'+label+'</small><h1>'+title+'</h1>'+(desc?'<p>'+desc+'</p>':'')+'</section>'
+ }
+ const box=()=>overlay.firstElementChild!
+ function button(text:string,fn:()=>void,primary=false,disabled=false){
+ const b=document.createElement('button');b.textContent=text;b.disabled=disabled;b.onclick=fn
+ if(primary)b.className='primary'
+ box().append(b);return b
+ }
+ function settings(back:()=>void){
+ open('BHARAT',h('Settings','सेटिंग्स'),'')
+ function option(k:'quality'|'controls'|'volume'|'lang'|'sensitivity',title:string,options?:string[]){
+ const label=document.createElement('label');label.textContent=title
+ const el=document.createElement(options?'select':'input') as HTMLInputElement|HTMLSelectElement
+ if(options)options.forEach((v,i)=>el.append(new Option(v,''+i)))
+ else (el as HTMLInputElement).type='range'
+ el.value=String(prefs[k]);el.oninput=()=>{prefs[k]=+el.value as 0|1;write(key+'.prefs',prefs);apply();if(k==='lang')settings(back)}
+ label.append(el);box().append(label)
+ }
+ option('lang',h('Language','भाषा'),['English','हिन्दी'])
+ option('quality',h('Graphics','ग्राफ़िक्स'),[h('Low','कम'),h('Balanced','संतुलित'),h('High','उच्च')])
+ option('controls',h('Controls','नियंत्रण'),[h('Auto','स्वचालित'),h('Keyboard','कीबोर्ड'),h('Touch','स्पर्श')])
+ option('sensitivity',h('Camera speed','कैमरा गति'));option('volume',h('Volume','आवाज़'))
+ const music=button('',()=>{prefs.music=!prefs.music;write(key+'.prefs',prefs);apply();settings(back)})
+ music.textContent=h('Music','संगीत')+'   ·   '+(prefs.music?h('On','चालू'):h('Off','बंद'))
+ button(h('How to play','कैसे खेलें'),()=>help(()=>settings(back)))
+ button(h('Back','वापस'),back,true)
+ }
+ function help(back:()=>void){
+ open('BHARAT',h('How to play','कैसे खेलें'),h('Follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Buy upgrades in the pause menu.','सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। सुधार के लिए खेल रोकें।')+'</p><p>'+h('Move with WASD or arrows, hold Shift to run, drag to look, R to recenter. Space jumps or drifts. E boards or exits. H honks. Esc pauses. On touch use the left stick, swipe to look and hold the right buttons.','WASD या तीर से चलें, Shift से दौड़ें। खींचकर देखें, R से सामने देखें। Space से कूदें या ड्रिफ्ट करें। E से बैठें या उतरें, H से हॉर्न दें। Esc से रोकें। फ़ोन पर बाईं स्टिक घुमाएँ और दाईं ओर स्वाइप करें।')+'</p><p>'+h('Crashes draw police. Keep 30 m away for five seconds to escape. A three-second stop near a patrol costs up to ₹100.','टक्कर पर पुलिस पीछा करेगी। बचने के लिए पाँच सेकंड तक ३० मीटर दूर रहें। पास में तीन सेकंड रुकने पर ₹१०० तक जुर्माना लगेगा।'))
+ button(h('Back','वापस'),back,true)
+ }
+ function paused(){
+ open(h('MONSOON CIRCLE','मानसून सर्कल'),h('Paused','खेल रुका है'),'₹ '+s.cash+'   ·   '+h('Fleet level ','गाड़ी स्तर ')+s.level+'/3')
+ button(h('Resume','जारी रखें'),play,true)
+ button(h('Settings & controls','सेटिंग्स और नियंत्रण'),()=>settings(paused))
+ const price=(s.level+1)*200
+ button(s.level===3?h('Fleet fully upgraded','सभी सुधार पूरे'):h('Upgrade power & grip','शक्ति और पकड़ बढ़ाएँ')+'   ·   ₹'+price,()=>{if(upgrade(s)){apply();save();paused()}},false,s.level===3||s.cash<price)
+ button(h('Return to depot & repair','डिपो लौटें और मरम्मत करें'),()=>{reset();play()})
+ const b=button(h('Save game','सेव करें'),()=>b.textContent=save()?h('Saved locally','सेव हो गया'):h('Storage unavailable','सेव नहीं हुआ'))
+ button(h('Save & quit to title','सेव करें और बाहर जाएँ'),()=>{save();home()})
+ }
+ function milestone(event:string){
+ const done=event==='end',late=event==='timeout',m=story[s.mission]
+ open(late?h('TIME UP','समय समाप्त'):h('DELIVERED','काम पूरा')+'   •   +₹'+story[s.mission-1].cash,
+ done?h('Back on air','रेडियो फिर चालू'):m.title[prefs.lang],
+ done?h('Mira • You did it, Aadi. Every shelter can hear us. The last train is running, and the whole circle knows the way home.','मीरा • आदि, तुमने कर दिखाया। सभी शिविर हमें सुन सकते हैं। आख़िरी ट्रेन चल रही है और अब सबको घर का रास्ता पता है।'):late?h('Your last checkpoint is safe. Try the remaining stops with a fresh timer.','आख़िरी पड़ाव सेव है। बचे हुए पड़ाव फिर से पूरे करें।'):m.line[prefs.lang])
+ button(done?h('Free roam','खुली सैर'):late?h('Retry','फिर से कोशिश'):h('Start delivery','काम शुरू करें'),play,true)
+ }
+ return {settings,help,paused,milestone}
+}

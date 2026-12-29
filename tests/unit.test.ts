@@ -36,3 +36,19 @@ it('keeps traffic moving over repeated red phases and wraparound',()=>{
  for(let i=0;i<5400;i++){simulate(cars,i/60,[{x:0,z:52.57}]);for(const v of cars)worst=Math.max(worst,v.stop)}
  expect(worst).toBeLessThan(20);expect(Math.min(...cars.map(c=>c.distance))).toBeGreaterThan(100)
 })
+import {initial,story,advance,target,upgrade} from '../src/missions/story'
+import {decode} from '../src/save'
+it('checks each stop, expiry, payouts, upgrades, free roam',()=>{
+ const s=initial();s.active=true;expect(advance(s,{x:0,z:0},100)).toBe('timeout')
+ expect(upgrade(s)).toBe(false)
+ let event=''
+ for(const m of story){s.active=true;for(const p of m.route){expect(target(s)).toEqual(p);event=advance(s,p,.1)}}
+ expect(event).toBe('end');expect(s.cash).toBe(2450);expect(upgrade(s)).toBe(true);expect(s.cash).toBe(2250);expect(target(s)).toBeUndefined()
+})
+it('round-trips a save and rejects bad checkpoints and coordinates',()=>{
+ const v={x:0,z:0,a:0,wear:10}
+ const save={state:initial(),time:500,mounted:-1,...v,fleet:[v,v,v]}
+ expect(decode(JSON.stringify(save))).toEqual(save)
+ expect(decode('{')).toBeNull();expect(decode(JSON.stringify({...save,x:200}))).toBeNull()
+ save.state.stop=7;expect(decode(JSON.stringify(save))).toBeNull()
+})

@@ -53,7 +53,7 @@ export async function controller(scene:T.Scene,walls:Wall[]){
  const force=Math.hypot(vx-vel.x,vz-vel.z)
  if(crash(m,force))c.impact=force
  v.p.set(p.x,0,p.z);v.group.rotation.y=c.heading
- v.mesh.position.y=m.spring;v.mesh.rotation.z=m.tilt
+ v.mesh.position.y=m.spring;v.mesh.rotation.x=m.wear*.00054;v.mesh.rotation.z=m.tilt
  }
  for(const other of rides){
  if(other===v)continue
@@ -72,7 +72,7 @@ export async function controller(scene:T.Scene,walls:Wall[]){
  }
  let boom=5
  function follow(camera:T.PerspectiveCamera,dt:number){
- const v=ride(),wanted=(v?7.4:4.67)*(camera.aspect<.8?1.22:1)
+ const v=ride(),wanted=(v?7.4:4.67)*(camera.aspect<.8?1.39:1)
  const clear=cast(pos,c.yaw+Math.PI,wanted,walls,.35)
  boom=Math.min(clear,boom+dt*8)
  const y=pos.y+(v?1.53:1.31)

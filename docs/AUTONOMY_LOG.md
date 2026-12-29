@@ -37,3 +37,15 @@ Reviewed the populated view and signal logic.
 5. Columns obscured wide names. Repeated short shop lettering between them.
 
 48 traffic agents use continuous left-side loops on the two rings. Spokes are open shortcuts for the player. Timed phases alternate ring priority, queues hold behind the stop line, and cars ease around persistent obstructions. Added a 90-second simulation regression for a blocked lane. The 74 walkers jump and sidestep. They are nonviolent scenery.
+
+## M4 · Courier story
+
+Checked the 390 × 844 HUD. A narrow desktop screenshot exposed overlaps which would be missed by touch emulation alone.
+
+1. Keyboard hints overlapped the map. Split compact desktop and touch rules.
+2. The boarding prompt competed with hints. Raised the compact action.
+3. Narrow screens needed touch affordances. Auto mode now checks width as well as pointer type.
+4. The scooter was cropped. Widened portrait camera framing.
+5. A projected target could touch the radio caption. Reserved vertical space above pins.
+
+The narrative follows Aadi during a community radio outage. Timers restart at the most recent stop, upgrades apply to the fleet, and all modes permit foot travel. Major collisions raise heat. Police navigate toward the player via the nearest spoke. A free depot recovery avoids stranding a ride. Local storage saves one reversible checkpoint slot, including vehicles, wear, cash, mission, stop and remaining time. Pursuits reset on reload.
