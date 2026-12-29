@@ -87,3 +87,7 @@ Subjective scores out of ten. The second score is my evaluation after the change
 | Controls | 7 | 8 | The map routes around blocks, touch braking is explicit and the camera backs away smoothly. Tight clearance can shorten the boom. |
 | Originality | 8 | 8 | The monsoon radio relay, illustrated title and generated district give the ride a local identity. |
 | Stability | 7 | 8 | Camera, traffic, saves and full campaign routes have regressions. No physical-device frame-rate measurement. |
+
+## CI follow-up
+
+GitHub Actions run 52529533177 failed at checkout before the tests started. The merge ref existed, and Git identified the repository object format as SHA-256. The checkout action changelog records support for that format in 6.0.3. Updated checkout and setup-node to v7. The game files and tests are unchanged.
