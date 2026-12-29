@@ -54,7 +54,7 @@ test('Delhi driving, camera, map, jobs, soundboard and saved best', async ({ pag
   await press('#pause')
   await page.getByRole('button', { name: /Meme sounds/ }).click()
   await page.getByRole('button', { name: /Clean/ }).click()
-  await expect(page.getByText(/18\+ Explicit/)).toBeVisible()
+  await expect(page.getByText(/18\+ Custom clips/)).toBeVisible()
   for (const el of await page.locator('.clip button').all()) {
     await el.click()
     await expect(page.locator('#clipstatus')).not.toBeEmpty()

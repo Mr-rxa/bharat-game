@@ -1,6 +1,23 @@
 # Verification of BHARAT · Delhi Streets
 
-Tested locally on Linux with system Chromium, Playwright and SwiftShader. Measurements below refer to the new expansion. The separate Monsoon Circle report follows.
+## Mobile action update
+
+Checked with Linux Chromium, Playwright and SwiftShader. [Portrait driving](qa/Mobile.jpg) · [Landscape driving](qa/Delhi.jpg) · [Race start](qa/Duel.jpg)
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 12 tests passed. |
+| `npm run build` and `npm run smoke` | Strict TypeScript and production bundle passed. 3,778,131 bytes before compression. Both development hooks were absent in production. No browser errors. |
+| `npm run e2e` | Nine passed. The touch-specific case skips the desktop project. The phone test presses the steering and pedal buttons simultaneously at 390 × 844 and again after rotation to 844 × 390. It changes to the Aravali 4×4, starts a fight in open space, cycles through both weapons, defeats nine rivals, starts a duel and retires from the race. The story tests still complete all six missions at both sizes. |
+| `npx playwright test tests/action.spec.mjs -g 'full Inner'` | Added after the full run. Two further passes on phone and desktop. A driver uses steering and throttle to clear 12 gates. The test checks the saved time, win count and ₹1,100 increase. An earlier development run recorded a 37.95 s lap. |
+| `npm run offline` | The single file is 3,790,189 bytes. Served it over local HTTP, opened Delhi, rotated to landscape, entered combat, selected the cricket bat, left and started a duel. Observed playback events for the recorded start cue and no console errors. This environment blocks direct local file URLs. |
+| `node tests/delhi-soak.mjs` | [20 samples](qa/mobile-soak.json) over 36,000 ticks of simulated free roam. Peak 75 draw calls and 110,950 triangles in the sampled main pass. Stopped traffic timers peaked at 18.0 s. JS heap after collection changed from 31.47 MB at 330 s to 31.57 MB at 600 s. All thresholds passed. |
+
+The automated tests use Chromium touch emulation and accelerated simulation. Physical Android and iOS performance, audio latency and touch comfort remain unverified.
+
+## Previous release · Delhi Streets
+
+Tested locally on Linux with system Chromium, Playwright and SwiftShader. This section predates the mobile action update and the switch from browser speech to recorded audio. The separate Monsoon Circle report follows.
 
 | Check | Observed result |
 | --- | --- |

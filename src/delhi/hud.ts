@@ -26,6 +26,14 @@ export function dashboard(
  <button id="interact"></button><div id="pad"><div></div></div>
  <button class="touch" id="jump"></button><button class="touch" id="boost"></button>
  <div id="buttons"><button id="camera" class="glass"></button><button id="jobs" class="glass"></button></div>
+ <button id="fight" class="glass"></button>
+ <div id="battle" hidden></div><div id="counter" hidden></div>
+ <button id="weapon"></button><button id="attack"></button><button id="guard"></button>
+ <button class="wheel" id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+ <button class="wheel" id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
+ <button class="wheel" id="reverse" aria-label="Brake or reverse"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 9V15M12 9V15M17 9V15"/></svg></button>
+ <button class="wheel" id="gas" aria-label="Accelerate"><svg viewBox="0 0 24 24"><path d="M4 13L12 5L20 13M4 20L12 12L20 20"/></svg></button>
+ <div id="race" hidden></div><button id="nitro">N₂O</button>
  <div id="credit">© OpenStreetMap contributors</div></div><div id="overlay" hidden></div>`
   const plate = document.createElement('canvas')
   plate.width = plate.height = 2048
@@ -206,7 +214,11 @@ export function dashboard(
             (job ? mission.stop + 1 + ' / ' + job.stops.length : h('Waypoint', 'मंज़िल'))
         : h('Open map  →', 'नक्शा खोलें  →'),
     )
-    set('jobs', h('Jobs', 'काम') + (mobile ? '' : '   J'))
+    $('hud').classList.toggle('driving', !!player.ride())
+    const active = $('hud').classList.contains('fighting')
+    $('fight').hidden = !!job
+    set('fight', active ? h('Leave', 'छोड़ें') : h('Fight', 'लड़ाई') + (mobile ? '' : '  F'))
+    set('jobs', h('Events', 'इवेंट') + (mobile ? '' : '   J'))
     set('camera', (c.first ? '3P' : '1P') + (mobile ? '' : '   V'))
     set(
       'interact',
@@ -232,13 +244,23 @@ export function dashboard(
     set('jump', player.ride() ? h('Drift', 'ड्रिफ्ट') : h('Jump', 'कूदें'))
     set('boost', player.ride() ? h('Horn', 'हॉर्न') : h('Run', 'दौड़ें'))
     $('hint').hidden = mobile || innerWidth < 780 || time > 24
-    set(
-      'hint',
-      h(
-        'WASD  Move     •     E  Ride / exit     •     M  Map     •     Space  Drift     •     Esc  Menu',
-        'WASD चलें   •   E गाड़ी   •   M नक्शा   •   Space ड्रिफ्ट   •   Esc मेन्यू',
-      ),
-    )
+    if (active) {
+      $('hint').hidden = mobile || innerWidth < 760
+      set(
+        'hint',
+        h(
+          'WASD  Move    •    X  Strike    •    C  Block    •    Q  Switch weapon',
+          'WASD चलें  •  X वार  •  C रोकें  •  Q हथियार',
+        ),
+      )
+    } else
+      set(
+        'hint',
+        h(
+          'WASD  Move    •    E  Exit / Ride    •    Space  Drift    •    N  Nitro    •    G  Garage',
+          'WASD चलें   •   E गाड़ी   •   M नक्शा   •   Space ड्रिफ्ट   •   Esc मेन्यू',
+        ),
+      )
   }
   return { update, tell, h, banner, draw, recalc }
 }

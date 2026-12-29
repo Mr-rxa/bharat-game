@@ -32,12 +32,12 @@ export function climate(
  void main(){
  vec3 n=normalize(v);
  float u=max(0.,n.y);
- vec3 c=mix(horizon,zenith,smoothstep(0.,.78,u));
- float s=distance(n,normalize(vec3(1.,.21+.25*day,-.25)));
- c+=vec3(1.,.59,.21)*(.85*exp(-s*3.5)+1.-smoothstep(.071,.074,s))*(.7+.3*day);
+ vec3 c=mix(horizon,zenith,smoothstep(0.,.54,u));
+ float s=distance(n,normalize(vec3(-.22,.10+.17*day,.88)));
+ c+=vec3(1.,.59,.21)*(.86*exp(-s*5.)+1.97*(1.-smoothstep(.056,.059,s)))*smoothstep(.07,.42,day);
  vec2 uv=n.xz/(.055+u)*1.7+vec2(t*.014,0.);
  float cloud=noise(uv)*.55+noise(uv*2.7)*.32+noise(uv*7.1)*.13;
- c=mix(c,horizon*.84+.02,smoothstep(.51,.76,cloud)*.7*smoothstep(.01,.2,u));
+ c=mix(c,horizon*.84+.02,smoothstep(.48,.72,cloud)*.68*smoothstep(.01,.2,u));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
@@ -82,29 +82,32 @@ export function climate(
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
+ float grain=fract(sin(dot(floor(street*29.),vec2(12.9898,78.233)))*43758.5453);
+ outgoingLight*=.91+grain*.18;
  if(wet>0.){
  vec2 st=street;
  float ripple=sin(st.x*3.2+st.y*4.)*.006+sin(st.y*31.+st.x*29.+clock*3.)*.003;
  vec2 uv=refCoord.xy/refCoord.w*.5+.5+vec2(ripple,ripple*1.5);
  float patches=sin(st.x*1.6+sin(st.y*3.))+sin(st.y*1.4+st.x)+ripple*37.;
  float asphalt=1.-smoothstep(.075,.17,diffuseColor.r);
- float a=(.19+.42*smoothstep(.52,1.23,patches))*asphalt;
+ float a=(.24+.51*smoothstep(.52,1.23,patches))*asphalt;
  vec3 ref=texture2D(reflection,clamp(uv,vec2(.003),vec2(.997))).rgb;
  outgoingLight=mix(outgoingLight,ref,wet*a);
  }
  #include <opaque_fragment>`,
       )
   }
-  const dusk = new T.Color('#ffb374'),
+  const dusk = new T.Color('#ff9956'),
     noon = new T.Color('#b6dfed'),
     night = new T.Color('#38546c'),
-    upper = new T.Color('#5a99bf'),
+    upper = new T.Color('#387bb0'),
     midnight = new T.Color('#101832')
   const fog = scene.fog as T.FogExp2,
     dir = new T.Vector3()
   let last = -1,
     prev = -1
   function update(camera: T.PerspectiveCamera, t: number, quality: number) {
+    if (t < prev) last = t - 1
     const strength = monsoon(t),
       day = 0.5 - 0.5 * Math.sin((t * TAU) / 336)
     const flash = strength > 0.74 && t % 19 < 0.17

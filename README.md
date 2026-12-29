@@ -2,31 +2,39 @@
 
 [Play in your browser](https://mr-rxa.github.io/bharat-game/)
 
-![Scooter at sunset on Inner Circle](docs/qa/Delhi.jpg)
+![Dilli LX on Inner Circle at sunset](docs/qa/Delhi.jpg)
 
-Choose **Play Delhi** to ride straight into Connaught Place. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
+Choose **Play Delhi** to start free roam in Connaught Place. New players start in a Dilli LX sedan. Your previous vehicle selection carries over. Try **Fight** immediately, open **Events → Ring duel** or use **Events → Change ride** for the garage. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
 
 | In Delhi | Keyboard | Touch |
 | --- | --- | --- |
-| Ride, turn and reverse | WASD or arrows | Left stick |
+| Drive | WASD or arrows | Left and right arrows steer. Hold the gold pedal for gas. The other pedal brakes, then reverses. |
+| Walk | WASD or arrows | Left stick |
+| Nitro | Hold N | Hold N₂O |
+| Street fight | F | Fight |
+| Strike, guard, switch weapons | Hold X, hold C, tap Q | Hit or Fire, Block, weapon button |
 | First person or chase | V | 1P / 3P |
 | Look around | Drag, R to reset | Swipe |
-| Jobs | J | Jobs |
+| Events | J | Events |
 | GPS and Google Street View | M | Tap the minimap |
 | Garage and upgrades | G | Pause, then Garage |
 | Exit or board a ride | E while stopped | Exit or Ride |
 | Drift or jump | Space | Drift or Jump |
 | Run on foot | Shift | Run |
-| Horn | H | Horn |
+| Horn | H | Tap the speed readout |
 | Menu | Esc or P | Pause |
 
 **Explore.** Tap a road on the large map to set a waypoint. Follow the gold chevrons. The external Google Street View link uses the simulated position and camera bearing. Imagery availability varies. No Google imagery is embedded. The game does not request your physical location.
 
 **Earn cash.** Discover marked destinations for ₹75 each after your starting point. Chain a drift for more than six metres and straighten out without crashing to bank a bonus. Take a slow traffic vehicle on foot with E when no parked ride is closer. Patrols will chase you. Keep moving until you lose them.
 
-**Take a job.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
+**Street fight.** Start anywhere with space, after ending any active event and losing police attention. The three rounds bring two, three and four rivals. Fists are quick, the cricket bat reaches farther and a paint pistol has eight shots per reload. You automatically target a nearby opponent with a clear line of sight. Tap Block as the red ring appears for a counter. Leave ends the fight. Later victories increase difficulty and rewards. A win pays at least ₹600.
 
-**Sound.** In Pause → Meme sounds, cycle Clean, 18+ Explicit and Off. The 18+ setting enables strong Hindi language. Preview each event or attach audio you own in this browser. Choose files under 2 MB. Playback stops after eight seconds. The × button removes an override. Without a custom clip, each event uses an original comic sting, captions and the browser’s Hindi or English voice when available. Speech depends on device support and can use the browser’s online voice service.
+**Ring duel.** A closed-course one-lap race starts on Inner Circle. Pass under the twelve gold gates in order before the red rival finishes. A win pays ₹1,100. Your personal best is stored. In the garage, Car colours unlocks gold for a race win, pink for a fight win and jade for discovering all eleven landmarks.
+
+**Other events.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
+
+**Sound.** The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. The supplied reading contains no explicit dialogue. Choose files you have rights to, up to 2 MB. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
 
 ## Monsoon Circle story
 
@@ -46,7 +54,7 @@ Choose Monsoon Circle or Continue Story to open the separate story save. Tap **�
 | Jump or drift | Space | Jump or Drift |
 | Enter or exit | Stop near a ride and press E | Tap Ride or Exit |
 | Slow down | Opposite direction | Hold Brake |
-| Horn | H | Horn |
+| Horn | H | Tap the speed readout |
 | Pause | Esc, P or pause button | Pause button |
 
 **Earn and spend.** Each job pays cash. Arrive at the final stop in the vehicle shown on the job card for a ₹100 tip. The scooter turns quickly, the auto is easy to control at low speed and the SUV has the highest top speed. Rain reduces grip. Park and open Pause to switch rides, upgrade the whole fleet or return to the depot for repairs. Switching requires space and a clear police record.

@@ -43,20 +43,54 @@ export const jobs = [
 ]
 export const saveKey = 'bharat.delhi.2'
 export function fresh() {
-  return { cash: 250, level: 0, visits: 0, wins: 0, best: jobs.map(() => 0), ride: 0, base: 0 }
+  return {
+    cash: 250,
+    level: 0,
+    visits: 0,
+    wins: 0,
+    lap: 0,
+    wrap: 0,
+    winsFight: 0,
+    bestCombo: 0,
+    best: jobs.map(() => 0),
+    ride: 3,
+    base: 0,
+  }
 }
 export function decode(raw: string | null) {
   const data = fresh()
   try {
     const v = JSON.parse(raw || 'null')
-    for (const key of ['cash', 'level', 'visits', 'wins', 'ride', 'base'] as const) {
+    for (const key of [
+      'cash',
+      'level',
+      'visits',
+      'wins',
+      'winsFight',
+      'bestCombo',
+      'ride',
+      'base',
+      'wrap',
+    ] as const) {
       if (
         Number.isSafeInteger(v[key]) &&
         v[key] >= 0 &&
-        v[key] <= { cash: 1e9, level: 3, visits: 2047, wins: 1e6, ride: 2, base: spots.length - 1 }[key]
+        v[key] <=
+          {
+            cash: 1e9,
+            level: 3,
+            visits: 2047,
+            winsFight: 1e6,
+            bestCombo: 1e6,
+            wins: 1e6,
+            ride: 4,
+            base: spots.length - 1,
+            wrap: 3,
+          }[key]
       )
         data[key] = v[key]
     }
+    if (Number.isFinite(v.lap) && v.lap > 0) data.lap = v.lap
     data.best = data.best.map((_, i) => (Number.isFinite(v.best?.[i]) && v.best[i] > 0 ? v.best[i] : 0))
   } catch {}
   return data

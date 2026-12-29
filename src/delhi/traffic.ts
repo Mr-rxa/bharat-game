@@ -4,6 +4,7 @@ import { dist, offset, delta, rng, step, type Point } from '../core/math'
 import { batch, Model, place, shade } from '../core/model'
 import { vehicle } from '../vehicles/design'
 import { crowd } from '../npc'
+export const trafficKinds = ['sedan', 'auto', 'scooter', 'auto', 'jeep', 'suv'] as const
 export function streetscape(scene: T.Scene) {
   const random = rng(1219)
   let local: Edge[] = [],
@@ -33,6 +34,7 @@ export function streetscape(scene: T.Scene) {
     return { base, angle, reach: edge.len * 0.52 }
   })
   const cars = Array.from({ length: 26 }, (_, i) => ({
+    hidden: false,
     x: 9999,
     z: 9999,
     edge: edges[0],
@@ -45,7 +47,7 @@ export function streetscape(scene: T.Scene) {
     slot: i,
   }))
   const meshes = ['#f0eee0', '#0a9663', '#d65432', '#138150', '#39638b', '#1c3240'].map((c, i) =>
-    batch(scene, vehicle(i === 2 ? 'scooter' : i % 2 ? 'auto' : 'suv', c, false, true), cars.length),
+    batch(scene, vehicle(trafficKinds[i], c, false, true), cars.length),
   )
   const shadows = batch(scene, shade(3.42, 5.05), cars.length)
   for (const item of [...meshes, shadows]) {
@@ -113,7 +115,7 @@ export function streetscape(scene: T.Scene) {
     const all = [...meshes, shadows, signals, bulbs]
     for (const m of all) m.count = 0
     for (const v of cars) {
-      if (dist(p, v) > 120) continue
+      if (v.hidden || dist(p, v) > 120) continue
       const m = meshes[v.slot % meshes.length]
       place(m, m.count++, v.x, 0, v.z, v.yaw)
       place(shadows, shadows.count++, v.x, 0.043, v.z, v.yaw)
@@ -131,5 +133,11 @@ export function streetscape(scene: T.Scene) {
     for (const m of all) m.instanceMatrix.needsUpdate = true
     pedestrians.draw(p, t)
   }
-  return { cars, pedestrians, update, draw }
+  function racing(active: boolean) {
+    for (const v of cars) v.hidden = active && onTrack(v)
+  }
+  function onTrack(p: Point) {
+    return Math.abs(Math.hypot(p.x - 19, p.z - 9) - 125) < 17
+  }
+  return { cars, pedestrians, update, draw, racing }
 }

@@ -5,7 +5,7 @@ const pants = '#23324a',
   coat = '#1d4655',
   gold = '#ffae19',
   skin = '#985336'
-export function rider() {
+export function rider(city = false) {
   const root = new T.Group(),
     body = new Model()
   body.cyl(coat, 0, 1.16, 0, 0.232, 0.59, 0.284, 8)
@@ -28,20 +28,29 @@ export function rider() {
     .mesh()
   scarf.position.set(0.093, 1.537, -0.14)
   root.add(scarf)
-  body.box('#853c26', 0, 1.168, -0.283, 0.55, 0.56, 0.29)
-  body.box(gold, 0, 1.21, -0.313, 0.53, 0.49, 0.29)
-  body.box('#ffcb43', 0, 1.44, -0.314, 0.573, 0.097, 0.337)
-  body.box('#ffebbc', 0, 1.15, -0.464, 0.45, 0.045, 0.02)
-  body.cyl('#132934', 0, 1.287, -0.465, 0.102, 0.014, 0.102, 16, 0, Math.PI / 2)
-  body.box('#ffcd31', 0, 1.29, -0.476, 0.1, 0.044, 0.015, 0, 0, 0.58)
-  for (const x of [-0.182, 0.182]) body.box(pants, x, 1.269, 0.182, 0.061, 0.44, 0.068)
-  for (const x of [-0.198, 0.198]) {
-    body.box('#30303c', x, 1.208, -0.469, 0.039, 0.434, 0.027)
-    body.box('#705347', x, 1.348, -0.49, 0.067, 0.083, 0.023)
-    body.box('#d9ce99', x, 1.351, -0.508, 0.04, 0.039, 0.024)
+  if (city) {
+    body.box('#142434', 0, 1.14, -0.19, 0.417, 0.49, 0.18)
+    for (const i of [-1, 1]) {
+      body.box('#f2592b', i * 0.13, 1.27, -0.29, 0.25, 0.055, 0.027, 0, 0, i * 0.47)
+      body.box('#ffc14d', i * 0.13, 1.17, -0.29, 0.25, 0.035, 0.027, 0, 0, i * 0.47)
+    }
+    body.box('#f06223', 0, 0.98, -0.235, 0.47, 0.043, 0.074)
+  } else {
+    body.box('#853c26', 0, 1.168, -0.283, 0.55, 0.56, 0.29)
+    body.box(gold, 0, 1.21, -0.313, 0.53, 0.49, 0.29)
+    body.box('#ffcb43', 0, 1.44, -0.314, 0.573, 0.097, 0.337)
+    body.box('#ffebbc', 0, 1.15, -0.464, 0.45, 0.045, 0.02)
+    body.cyl('#132934', 0, 1.287, -0.465, 0.102, 0.014, 0.102, 16, 0, Math.PI / 2)
+    body.box('#ffcd31', 0, 1.29, -0.476, 0.1, 0.044, 0.015, 0, 0, 0.58)
+    for (const x of [-0.182, 0.182]) body.box(pants, x, 1.269, 0.182, 0.061, 0.44, 0.068)
+    for (const x of [-0.198, 0.198]) {
+      body.box('#30303c', x, 1.208, -0.469, 0.039, 0.434, 0.027)
+      body.box('#705347', x, 1.348, -0.49, 0.067, 0.083, 0.023)
+      body.box('#d9ce99', x, 1.351, -0.508, 0.04, 0.039, 0.024)
+    }
+    body.box('#172938', 0, 1.092, -0.48, 0.548, 0.071, 0.022)
+    body.box('#fff0bc', 0, 1.099, -0.494, 0.546, 0.026, 0.019)
   }
-  body.box('#172938', 0, 1.092, -0.48, 0.548, 0.071, 0.022)
-  body.box('#fff0bc', 0, 1.099, -0.494, 0.546, 0.026, 0.019)
   const trunk = body.mesh()
   root.add(trunk)
   const arms: T.Mesh[] = [],
@@ -84,5 +93,5 @@ export function rider() {
     }
   }
   root.traverse((o) => (o.castShadow = false))
-  return { root, animate }
+  return { root, animate, arms, legs, trunk }
 }

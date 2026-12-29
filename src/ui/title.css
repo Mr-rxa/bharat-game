@@ -447,3 +447,13 @@ html[lang='hi'] #mainMenu h1 {
     min-height: 34px;
   }
 }
+@media (max-aspect-ratio: 4/5) {
+  #art {
+    height: 90%;
+    top: 10%;
+    background-position: 70% center;
+  }
+  #art:after {
+    background: linear-gradient(#112836 0%, #10222a3b 17%, transparent 43%, #0c212c80 70%, #061825 100%);
+  }
+}

@@ -123,3 +123,422 @@
     top: 6%;
   }
 }
+
+.delhi .glass,
+.delhi #speed:not(:empty),
+.delhi #hint {
+  background: linear-gradient(136deg, #071925ed, #122735ce);
+  border-color: #ffffff36;
+  box-shadow:
+    0 3px 12px #08203240,
+    inset 0 1px #ffffff0f;
+  border-radius: 10px;
+}
+.delhi #cash {
+  color: #8bfac9;
+}
+.delhi #mission {
+  border-left: 4px solid #ffbf3d;
+}
+.delhi #map {
+  border: 3px solid #eee3c8;
+  box-shadow:
+    0 0 0 5px #12273880,
+    0 6px 20px #091d2c77;
+}
+#fight {
+  right: var(--pad);
+  top: calc(var(--pad) + 101px);
+  background: #b72e27e8;
+  color: #fff5de;
+  min-width: 96px;
+  padding: 10px 15px;
+  font-size: 15px;
+  white-space: pre;
+}
+#hud.delhi #heat {
+  top: calc(var(--pad) + 146px);
+}
+#battle,
+#counter {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: pre;
+  text-align: center;
+  padding: 12px 19px;
+  font-weight: 800;
+  border: 1px solid #ffffff77;
+  border-radius: 9px;
+  top: var(--pad);
+  font-size: 17px;
+}
+#counter {
+  top: 25%;
+  font-size: 20px;
+  color: #91ffdf;
+  background: #041e27cc;
+}
+.wheel,
+#attack,
+#guard,
+#weapon,
+.fighting #interact,
+.fighting #buttons,
+.driving.mobile #pad {
+  display: none;
+}
+.delhi button,
+.delhi #pad {
+  touch-action: none;
+}
+.delhi .held,
+.delhi button:active {
+  filter: brightness(1.4);
+  box-shadow: inset 0 0 0 3px #ffd17e;
+  transform: scale(0.96);
+}
+.fighting #attack,
+.fighting #guard,
+.fighting #weapon,
+.driving.mobile .wheel {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  bottom: 30px;
+  border-radius: 50%;
+  color: #fffcf2;
+  background: linear-gradient(#1c3346b8, #03121ad9);
+  border: 2px solid #ffffffe0;
+  box-shadow:
+    0 3px 11px #07152e55,
+    inset 0 0 0 4px #0002;
+  font-weight: 800;
+}
+.fighting #attack {
+  right: 20px;
+  background: #ce3826eb;
+  width: 85px;
+  height: 85px;
+  font-size: 18px;
+}
+.fighting #guard {
+  right: 119px;
+}
+.fighting #weapon {
+  bottom: 128px;
+  right: 21px;
+  border-radius: 16px;
+  width: auto;
+  min-width: 103px;
+  font-size: 14px;
+  height: 46px;
+  padding: 0 16px;
+}
+.fighting #fight {
+  top: calc(var(--pad) + 55px);
+}
+#hud.fighting.mobile #jump {
+  bottom: 112px;
+  right: 210px;
+  width: 54px;
+  height: 54px;
+  font-size: 12px;
+}
+#hud.fighting.mobile #boost {
+  display: none;
+}
+.delhi.mobile #speed:not(:empty) {
+  font-size: 13px;
+  font-weight: 800;
+  bottom: 16px;
+  padding: 8px 14px;
+}
+#hud.delhi.mobile #map {
+  width: clamp(88px, 12vw, 140px);
+  bottom: 159px;
+}
+#hud.mobile.driving #left,
+#hud.mobile.driving #right {
+  bottom: 51px;
+}
+#left {
+  left: 21px;
+}
+#right {
+  left: 102px;
+}
+#reverse {
+  right: 111px;
+}
+#hud.mobile #gas {
+  bottom: 44px;
+  right: 18px;
+  width: 82px;
+  height: 96px;
+  border-radius: 32px;
+  color: #152530;
+  background: linear-gradient(150deg, #ffdf73e8, #ff9c19ed);
+}
+#hud.mobile #reverse {
+  bottom: 47px;
+}
+.wheel svg {
+  width: 34px;
+  height: 35px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#hud.mobile.driving #jump,
+#hud.mobile.driving #boost {
+  bottom: 140px;
+  right: 111px;
+  width: 59px;
+  height: 59px;
+  font-size: 13px;
+}
+#hud.mobile.driving #boost {
+  right: 185px;
+  bottom: 118px;
+}
+#hud.delhi.mobile.driving #interact {
+  bottom: 160px;
+  right: 17px;
+  background: #102838d4;
+  border: 1px solid #fff9;
+  color: #fff6e3;
+  font-size: 13px;
+  min-width: 74px;
+}
+@media (max-width: 800px), (max-height: 520px) {
+  #fight {
+    top: calc(var(--pad) + 87px);
+    min-width: 80px;
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  #hud.delhi #heat {
+    top: calc(var(--pad) + 130px);
+  }
+  #battle {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  #hud.delhi.mobile #speed:not(:empty) {
+    bottom: 11px;
+    font-size: 11px;
+  }
+  #hud.delhi.mobile #quote {
+    top: 29%;
+    font-size: 15px;
+    width: max-content;
+  }
+  #hud.delhi.mobile #notice {
+    top: 21%;
+    bottom: auto;
+  }
+}
+@media (max-width: 610px) {
+  #hud.fighting #battle {
+    top: 109px;
+  }
+  #hud.fighting #quote {
+    top: 21%;
+  }
+  #hud.delhi.mobile #mission {
+    max-width: 51%;
+    padding: 10px;
+  }
+  #hud.delhi.mobile.driving .wheel {
+    width: clamp(54px, 16vw, 73px);
+    height: clamp(56px, 16vw, 73px);
+    bottom: 48px;
+  }
+  #hud.delhi.mobile.driving #gas {
+    width: clamp(62px, 19vw, 80px);
+    height: 86px;
+    right: 10px;
+  }
+  #hud.delhi.mobile.driving #reverse {
+    right: calc(16px + clamp(62px, 19vw, 80px));
+  }
+  #left {
+    left: 12px;
+  }
+  #right {
+    left: calc(19px + clamp(54px, 16vw, 73px));
+  }
+  #hud.mobile.driving #boost {
+    bottom: 143px;
+    right: 93px;
+  }
+  #hud.mobile.driving #jump {
+    right: 16px;
+    bottom: 148px;
+  }
+  #hud.delhi.mobile.driving #interact {
+    right: 12px;
+    bottom: 223px;
+  }
+  #hud.fighting.mobile #jump {
+    right: 171px;
+    bottom: 132px;
+  }
+  #hud.fighting.mobile #notice {
+    top: 34%;
+  }
+}
+@media (max-height: 520px) and (min-width: 611px) {
+  #hud.delhi.mobile #map {
+    width: 76px;
+    bottom: 139px;
+  }
+  #hud.delhi.mobile #quote {
+    top: 7%;
+    max-width: 41%;
+    font-size: 14px;
+  }
+  #hud.delhi.mobile #notice {
+    top: auto;
+    bottom: 15%;
+    max-width: 39%;
+  }
+  #hud.delhi.mobile #speed:not(:empty) {
+    bottom: 9px;
+  }
+  #hud.fighting.mobile #quote {
+    top: 19%;
+  }
+  #hud.mobile.driving #boost {
+    bottom: 126px;
+    right: 176px;
+  }
+  #hud.mobile.driving #jump {
+    bottom: 131px;
+    right: 107px;
+  }
+  #hud.mobile.driving #left,
+  #hud.mobile.driving #right,
+  #hud.mobile.driving #reverse {
+    bottom: 28px;
+  }
+  #hud.mobile.driving #gas {
+    bottom: 23px;
+  }
+  #hud.delhi.mobile.driving #interact {
+    bottom: 133px;
+  }
+}
+
+.delhi #speed {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#race {
+  top: var(--pad);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff2cb;
+  white-space: pre;
+  background: linear-gradient(120deg, #91292c, #1b2738);
+  border: 1px solid #fff7da80;
+  border-radius: 8px;
+  font-size: 18px;
+  padding: 10px 18px;
+  font-weight: 900;
+  font-style: italic;
+}
+#nitro,
+.delhi.racing #fight,
+.delhi.racing #interact,
+#hud.mobile.driving #boost {
+  display: none;
+}
+.driving #nitro {
+  display: block;
+  right: var(--pad);
+  bottom: calc(124px + var(--pad));
+  border: 2px solid #97eaff;
+  background: linear-gradient(to top, #047791df var(--charge), #051a26cc var(--charge));
+  color: #f3ffff;
+  font-size: 16px;
+  font-weight: 900;
+  font-style: italic;
+  width: 62px;
+  height: 48px;
+  box-shadow:
+    inset 0 0 0 4px #5dcad23a,
+    0 4px 8px #0005;
+  border-radius: 14px;
+}
+.turbo #nitro {
+  filter: brightness(1.6);
+  box-shadow: 0 0 26px #05dafe;
+}
+#hud.mobile.driving #nitro {
+  right: 188px;
+  bottom: 119px;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+}
+#hud.delhi.mobile.driving #speed:not(:empty) + #hint ~ #interact {
+  bottom: 160px;
+  right: 17px;
+}
+#hud.delhi.mobile #attack,
+#hud.delhi.mobile #guard {
+  font-size: 15px;
+}
+#hud.delhi.mobile.fighting #pad {
+  width: 111px;
+  height: 111px;
+}
+#hud.delhi.fighting #fight {
+  top: calc(var(--pad) + 49px);
+}
+#hud.delhi #counter {
+  top: 36%;
+}
+@media (max-width: 610px) {
+  #hud.delhi.mobile.driving #speed:not(:empty) + #hint ~ #interact {
+    bottom: 222px;
+    right: 13px;
+  }
+  #hud.mobile.driving #nitro {
+    right: 92px;
+    bottom: 139px;
+  }
+  #hud.delhi.mobile #race {
+    top: 119px;
+    font-size: 15px;
+  }
+  #hud.delhi.mobile #notice {
+    top: 21%;
+  }
+  #hud.delhi.mobile.fighting #notice {
+    top: 33%;
+  }
+}
+@media (max-height: 520px) and (min-width: 611px) {
+  #hud.delhi.mobile.driving #speed:not(:empty) + #hint ~ #interact {
+    bottom: 136px;
+    right: 14px;
+  }
+  #hud.mobile.driving #nitro {
+    right: 173px;
+    bottom: 119px;
+    width: 54px;
+    height: 54px;
+  }
+  #hud.delhi.mobile #race {
+    top: 13px;
+    font-size: 15px;
+  }
+  #hud.delhi.mobile.racing #quote {
+    top: 19%;
+  }
+}

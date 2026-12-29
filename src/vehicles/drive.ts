@@ -4,6 +4,8 @@ export const tuning = {
   scooter: [18, 8.3, 2.5, 9],
   auto: [15, 6.3, 1.97, 6.6],
   suv: [25, 8.7, 1.49, 5.4],
+  sedan: [32, 10.6, 1.73, 6.5],
+  jeep: [23, 11.2, 1.95, 8.2],
 }
 export function motor(kind: Kind, heading: number) {
   return { kind, heading, travel: heading, speed: 0, wear: 0, spring: 0, velocity: 0, tilt: 0 }
@@ -42,7 +44,7 @@ export function drive(
 }
 export function crash(m: Motor, force: number) {
   if (force < 2) return false
-  m.wear = clamp(m.wear + force * (m.kind === 'suv' ? 0.8 : 1.53), 0, 100)
+  m.wear = clamp(m.wear + force * (m.kind === 'jeep' ? 0.5 : m.kind === 'suv' ? 0.8 : 1.53), 0, 100)
   m.speed *= -0.24
   m.travel = m.heading
   m.velocity = 1.67

@@ -104,3 +104,13 @@ The follow-up requested a playable real district, street-level driving, reactive
 - Exploration, clean drifts, escaping police, paying jobs, engine upgrades and personal records provide replay goals. There are no paid odds, streak losses, artificial waits or notifications.
 - First review found missing storefronts, a sparse foreground, an unclear first-person view, no local patrol markers and tiny map type. I imported more outlines, added cart vendors, extended tree and colonnade visibility, brought the scooter bars into view, marked patrols and enlarged labels. During verification two routing tests used the same imported function name. Aliasing the Delhi router fixed the test collision without changing classic navigation.
 - On the Cloud Chromium installation, direct local file navigation returned ERR_BLOCKED_BY_ADMINISTRATOR. The offline file can also be served from a local HTTP origin. The published game uses normal HTTPS.
+
+## Delhi Streets mobile action update
+
+Free roam is the starting point. New players get a sedan, returning players keep their saved selection and the courier story remains a separate choice. A local fight can start directly from the street. Three waves, counters, loadout changes and tougher rematches reward timing. A closed-course race adds a moving opponent and a best time to beat. Three paint unlocks encourage trying different activities at the player's own pace.
+
+- The first mobile layout placed Exit too close to Drift. Split steering and pedals across the screen, moved secondary controls and separated Exit in portrait. The on-foot layout swaps driving controls for a stick and combat actions.
+- The chase camera cropped too much road on narrow screens. Reframed it and added a speed-sensitive field of view. Reduced glare on rear glass, added plates and brake light reflections and improved cloud and road shading.
+- Leaving a car for combat could put it directly between the camera and the fighter. Moved the start to the side and adjusted the view. The ride can still occupy part of the screen near a fight.
+- In a trial lap the player got stuck behind civilian traffic around gate ten while the rival had a clear route. Cleared the Inner Circle course for both cars during the duel and checked a full lap with steering inputs.
+- The browser had no Hindi voice installed. Removed speech synthesis, selected six short excerpts from an existing human reading and normalized their volume. The recording, reader and cut points are listed in CREDITS.md. Players can supply their own local clips. No account, voice service or audio download is needed during play.
