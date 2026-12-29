@@ -389,3 +389,61 @@ html[lang='hi'] #mainMenu h1 {
     margin-bottom: 7cqw;
   }
 }
+#classic {
+  width: 100%;
+  min-height: 40px;
+  padding: 2.3cqw;
+  font-size: clamp(14px, 3.5cqw, 23px);
+  background: #071e2bc9;
+  border: 1px solid #fae4be80;
+  gap: 2.5cqw;
+  border-radius: 1.3cqw;
+  margin-top: 2.7cqw;
+}
+#classic:hover {
+  background: #27515b;
+}
+#classic svg {
+  color: #ffbf53;
+}
+#title #fresh {
+  background: transparent;
+  border: none;
+  font-size: clamp(11px, 2.75cqw, 18px);
+  min-height: 22px;
+  margin-top: 1cqw;
+}
+#mainMenu h1 {
+  margin-bottom: 7cqw;
+}
+@media (max-aspect-ratio: 4/5) {
+  #art {
+    height: 100%;
+    top: 0;
+    background-position: 69% center;
+  }
+  #art:after {
+    background: linear-gradient(
+      #03151d9c 0%,
+      #10222a66 22%,
+      transparent 46%,
+      #0c212ca1 77%,
+      #061825 100%
+    );
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #mainMenu {
+    width: min(42%, 70vh);
+    top: 46%;
+  }
+  #location {
+    bottom: 2%;
+  }
+  #mainMenu h1 {
+    margin-bottom: 4cqw;
+  }
+  #classic {
+    min-height: 34px;
+  }
+}

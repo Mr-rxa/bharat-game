@@ -1,12 +1,17 @@
 import * as T from 'three'
 import { batch, Model, shade, place } from '../core/model'
 import { rng, polar, TAU, step, dist, Point, clamp } from '../core/math'
-export function crowd(scene: T.Scene) {
+export function crowd(
+  scene: T.Scene,
+  footpaths?: (i: number, p: Point) => { base: Point; angle: number; reach: number },
+) {
   const rand = rng(321)
   const people = Array.from({ length: 74 }, (_, i) => {
     const r = [57.98, 40.9, 92.4, 109.36, 31, 58.12][i % 6],
       a = rand() * TAU
     return {
+      path: footpaths?.(i, { x: 136, z: 55 }),
+      travel: rand() * 10,
       r,
       a,
       dir: rand() > 0.5 ? 1 : -1,
@@ -41,7 +46,12 @@ export function crowd(scene: T.Scene) {
     o.castShadow = false
   }
   function update(p: Point, speed: number, others: Point[]) {
-    for (const n of people) {
+    for (const [i, n] of people.entries()) {
+      if (footpaths && dist(n, p) > 103) {
+        n.path = footpaths(i, p)
+        n.travel = 0
+      }
+
       if (
         n.jump <= 0 &&
         ((Math.abs(speed) > 4 && dist(p, n) < 5.1) || others.some((o) => dist(o, n) < 3.6))
@@ -50,6 +60,16 @@ export function crowd(scene: T.Scene) {
         n.dodge = n.r < 50 ? -1 : 1
       }
       n.jump = Math.max(0, n.jump - step * 0.83)
+      if (n.path) {
+        const { angle, base, reach } = n.path
+        n.a = angle - Math.PI / 2
+        n.travel += step * n.speed * n.dir
+        if (Math.abs(n.travel) > reach) n.dir = -Math.sign(n.travel)
+        const shift = Math.sin(n.jump * Math.PI) * 1.6
+        n.x = base.x + n.travel * Math.sin(angle) + shift * Math.cos(angle)
+        n.z = base.z + n.travel * Math.cos(angle) - shift * Math.sin(angle)
+        continue
+      }
       n.a += (step * n.speed * n.dir) / n.r
       const r = n.r + (n.r === 58.12 ? 0.59 : 0) + Math.sin(n.jump * Math.PI) * n.dodge * 1.68
       n.x = r * Math.sin(n.a)

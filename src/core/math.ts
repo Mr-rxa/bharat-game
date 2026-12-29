@@ -26,8 +26,9 @@ export function cast(p: Point, yaw: number, range: number, walls: Wall[], pad = 
   let best = range
   for (const v of walls) {
     const dx = p.x - v.x,
-      dz = p.z - v.z,
-      c = Math.cos(v.a),
+      dz = p.z - v.z
+    if (Math.abs(dx) + Math.abs(dz) > 2 * (range + pad) + v.w + v.d) continue
+    const c = Math.cos(v.a),
       s = Math.sin(v.a)
     const x = dx * c - dz * s,
       z = dx * s + dz * c,

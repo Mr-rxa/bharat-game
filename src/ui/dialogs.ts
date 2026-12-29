@@ -38,7 +38,7 @@ export function dialogs(
   function settings(back: () => void) {
     open('BHARAT', h('Settings', 'सेटिंग्स'), '')
     function option(
-      k: 'quality' | 'controls' | 'volume' | 'lang' | 'sensitivity',
+      k: 'quality' | 'controls' | 'volume' | 'lang' | 'sensitivity' | 'reactions',
       title: string,
       options?: string[],
     ) {
@@ -71,6 +71,11 @@ export function dialogs(
     ])
     option('sensitivity', h('Camera speed', 'कैमरा गति'))
     option('volume', h('Volume', 'आवाज़'))
+    option('reactions', h('Meme reactions', 'मीम संवाद'), [
+      h('Off', 'बंद'),
+      h('Clean', 'साफ़'),
+      h('18+ Explicit', '18+ गाली'),
+    ])
     const music = button('', () => {
       prefs.music = !prefs.music
       write(key + '.prefs', prefs)
@@ -86,8 +91,8 @@ export function dialogs(
       'BHARAT',
       h('How to play', 'कैसे खेलें'),
       h(
-        'Follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
-        'सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। खेल रोककर गाड़ी बदलें या सुधार खरीदें। बताई गई गाड़ी से आख़िरी पड़ाव पर पहुँचकर ₹१०० और पाएँ।',
+        'Delhi Streets • Press M or tap the map to set a waypoint. J opens jobs. V changes the camera. Pause for rides, upgrades and 18+ sound settings. In Monsoon Circle, follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
+        'दिल्ली • M से नक्शा, J से काम और V से कैमरा बदलें। पॉज़ में गाड़ी, सुधार और 18+ आवाज़ें चुनें। मानसून सर्कल में सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। खेल रोककर गाड़ी बदलें या सुधार खरीदें। बताई गई गाड़ी से आख़िरी पड़ाव पर पहुँचकर ₹१०० और पाएँ।',
       ) +
         '</p><p>' +
         h(

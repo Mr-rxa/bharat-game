@@ -103,3 +103,39 @@ it('rewards only the final vehicle once per job', () => {
   advance(s, target(s), 0, 1)
   expect(s.cash).toBe(300)
 })
+
+import { spawn, streets, spots, route as cityRoute, pathLength, streetView } from '../src/delhi/network'
+import { career, jobs, decode as decodeCity } from '../src/delhi/jobs'
+it('routes from Inner Circle to every landmark over joined roads', () => {
+  expect(streets.length).toBeGreaterThan(5000)
+  expect(spawn.name).toBe('Inner Circle')
+  for (const s of spots.slice(1)) {
+    const path = cityRoute(spawn, s.point)
+    expect(path[0]).toBe(spawn)
+    expect(path.at(-1)).toBe(s.point)
+    expect(pathLength(path)).toBeGreaterThan(100)
+    expect(path.every((p, i) => !i || p.links.some((l) => l.b === path[i - 1]))).toBeTruthy()
+  }
+  expect(streetView({ x: 0, z: 0 }, Math.PI)).toContain('28.632860,77.219490&heading=0')
+})
+it('requires a stopped auto, records the best finish and pays once per job', () => {
+  const g = career()
+  for (let i = 0; i < jobs.length; i++) {
+    g.start(i, spawn)
+    for (let n = 0; n < jobs[i].stops.length; n++) {
+      const d = g.target()!
+      if (i === 1) expect(g.tick(d, 1, 8, 0, 0)).toBe('park')
+      if (i === 3 && n === 1) expect(g.tick(d, 1, 4, 0, 1)).toBe('escape')
+      g.tick(d, 1, 0, 0, 0)
+    }
+    expect(g.profile.best[i]).toBeGreaterThan(0)
+    expect(g.target()).toBeUndefined()
+  }
+  expect(g.profile.wins).toBe(5)
+  expect(g.profile.cash).toBe(250 + 250 + jobs.reduce((v, j) => v + j.pay, 0))
+  g.start(0, spawn)
+  g.mission.clock = g.mission.limit
+  expect(g.tick(spawn, 0, 0, 0, 0)).toBe('fail')
+  expect(decodeCity('{"cash":-1}').cash).toBe(250)
+  expect(decodeCity(JSON.stringify(g.profile))).toEqual(g.profile)
+})

@@ -1,0 +1,125 @@
+.delhi #mission {
+  text-align: left;
+}
+.delhi #map {
+  cursor: pointer;
+  pointer-events: auto;
+}
+#buttons {
+  right: var(--pad);
+  top: calc(var(--pad) + 54px);
+  display: flex;
+  gap: 7px;
+}
+#buttons button {
+  padding: 10px 14px;
+  white-space: pre;
+  font-size: 14px;
+}
+#buttons #jobs {
+  background: #ffb431;
+  color: #152835;
+}
+.delhi #heat {
+  top: calc(var(--pad) + 100px);
+}
+#credit {
+  font-size: 10px;
+  bottom: 3px;
+  left: 10px;
+  color: #fff;
+  text-shadow: 1px 1px 2px black;
+  background: #09191d90;
+  padding: 1px 4px;
+}
+#quote {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 18%;
+  max-width: 70%;
+  background: #18181be6;
+  color: #ffcd58;
+  font-size: clamp(16px, 2vw, 30px);
+  font-weight: 900;
+  padding: 8px 14px;
+  text-align: center;
+  border-radius: 7px;
+}
+.atlas {
+  width: min(670px, 100%);
+  padding: 17px;
+}
+.atlas canvas {
+  display: block;
+  width: min(100%, 62vh);
+  margin: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.dialog a {
+  color: #ffca66;
+  text-decoration: underline;
+  display: inline-block;
+  margin: 9px 10px 0 0;
+}
+.dialog button span {
+  font-size: 13px;
+  color: #d8e7de;
+  font-weight: 400;
+  display: block;
+  margin-top: 4px;
+}
+.dialog button strong {
+  white-space: nowrap;
+  color: #ffce73;
+}
+.dialog .clip {
+  margin-top: 8px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.clip button,
+.clip label {
+  padding: 9px 12px;
+  margin: 0;
+  background: #254b51;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.clip label {
+  color: #ffd780;
+}
+.clip input {
+  display: none;
+}
+#overlay .dialog button {
+  min-height: 41px;
+}
+@media (max-width: 800px), (max-height: 520px) {
+  #buttons {
+    top: calc(var(--pad) + 46px);
+  }
+  #buttons button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .delhi #heat {
+    top: calc(var(--pad) + 83px);
+  }
+  #quote {
+    top: 25%;
+  }
+  #credit {
+    font-size: 8px;
+  }
+}
+@media (max-height: 520px) {
+  #hud.delhi #notice {
+    top: auto;
+    bottom: 15%;
+  }
+  #quote {
+    top: 6%;
+  }
+}

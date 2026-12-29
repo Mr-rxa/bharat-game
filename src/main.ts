@@ -4,11 +4,10 @@ import { prefs, load } from './save'
 import { sound } from './audio'
 const settings = prefs(),
   audio = sound(settings)
-async function launch(resume: boolean) {
-  const { start } = await import('./game')
+async function launch(resume: boolean, city = true) {
+  const { start } = city ? await import('./delhi/game') : await import('./game')
   await start(settings, audio, resume)
-  cleanup()
 }
-let cleanup: () => void = () => {}
-if (import.meta.env.DEV && new URLSearchParams(location.search).has('qa')) void launch(!!load())
-else cleanup = title(settings, audio, launch)
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('qa')) void launch(!!load(), false)
+else if (import.meta.env.DEV && new URLSearchParams(location.search).has('delhiqa')) void launch(false)
+else title(settings, audio, launch)
