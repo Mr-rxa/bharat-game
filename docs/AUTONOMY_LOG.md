@@ -91,3 +91,5 @@ Subjective scores out of ten. The second score is my evaluation after the change
 ## CI follow-up
 
 GitHub Actions run 52529533177 failed at checkout before the tests started. The merge ref existed, and Git identified the repository object format as SHA-256. The checkout action changelog records support for that format in 6.0.3. Updated checkout and setup-node to v7. The game files and tests are unchanged.
+
+Run 52529822945 passed checkout and npm installation. Playwright 1.56.1 did not support the hosted runner’s Ubuntu 26.04 browser installation. Pinned verification to Ubuntu 24.04 and selected the runner’s Chrome via CHROME_PATH, the same browser override exercised locally. The Playwright install command is retained as a fallback on the supported OS.
