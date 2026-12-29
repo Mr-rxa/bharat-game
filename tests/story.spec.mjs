@@ -88,7 +88,7 @@ test('title, language, settings, controls, pause, save and resume', async ({ pag
   await page.locator('#settings').click()
   await page.locator('select').nth(1).selectOption('0')
   await page.getByRole('button', { name: 'Back' }).click()
-  await page.locator('#play').click()
+  await page.locator('#classic').click()
   await expect(page.locator('#destination')).toHaveText('Chai Corner', { timeout: 50000 })
   if (info.project.name === 'phone') {
     await page.locator('#interact').tap()
@@ -104,7 +104,7 @@ test('title, language, settings, controls, pause, save and resume', async ({ pag
   await expect(page.getByText('Saved locally')).toBeVisible()
   await page.getByRole('button', { name: 'Resume' }).click()
   await page.reload()
-  await expect(page.locator('#play')).toContainText('Continue')
+  await expect(page.locator('#classic')).toContainText('Continue')
 })
 test('vehicles, chase levels, escape, night view and garage', async ({ page }, info) => {
   await page.goto('/?qa&manual')

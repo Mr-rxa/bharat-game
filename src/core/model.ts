@@ -111,7 +111,11 @@ export function detailRange(scene: T.Scene) {
       m.getMatrixAt(i, t)
       return t
     })
-    pools.push({ mesh: m, matrices, range: m.geometry instanceof T.PlaneGeometry ? 100 : 69 })
+    pools.push({
+      mesh: m,
+      matrices,
+      range: m.userData.distance ?? (m.geometry instanceof T.PlaneGeometry ? 100 : 69),
+    })
     m.frustumCulled = false
   })
   const eye = new T.Vector3(9999, 0, 0),

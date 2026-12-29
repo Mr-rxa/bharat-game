@@ -1,12 +1,42 @@
-# BHARAT · Monsoon Circle
+# BHARAT · Delhi Streets
+
+[Play in your browser](https://mr-rxa.github.io/bharat-game/)
+
+![Scooter at sunset on Inner Circle](docs/qa/Delhi.jpg)
+
+Choose **Play Delhi** to ride straight into Connaught Place. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
+
+| In Delhi | Keyboard | Touch |
+| --- | --- | --- |
+| Ride, turn and reverse | WASD or arrows | Left stick |
+| First person or chase | V | 1P / 3P |
+| Look around | Drag, R to reset | Swipe |
+| Jobs | J | Jobs |
+| GPS and Google Street View | M | Tap the minimap |
+| Garage and upgrades | G | Pause, then Garage |
+| Exit or board a ride | E while stopped | Exit or Ride |
+| Drift or jump | Space | Drift or Jump |
+| Run on foot | Shift | Run |
+| Horn | H | Horn |
+| Menu | Esc or P | Pause |
+
+**Explore.** Tap a road on the large map to set a waypoint. Follow the gold chevrons. The external Google Street View link uses the simulated position and camera bearing. Imagery availability varies. No Google imagery is embedded. The game does not request your physical location.
+
+**Earn cash.** Discover marked destinations for ₹75 each after your starting point. Chain a drift for more than six metres and straighten out without crashing to bank a bonus. Take a slow traffic vehicle on foot with E when no parked ride is closer. Patrols will chase you. Keep moving until you lose them.
+
+**Take a job.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
+
+**Sound.** In Pause → Meme sounds, cycle Clean, 18+ Explicit and Off. The 18+ setting enables strong Hindi language. Preview each event or attach audio you own in this browser. Choose files under 2 MB. Playback stops after eight seconds. The × button removes an override. Without a custom clip, each event uses an original comic sting, captions and the browser’s Hindi or English voice when available. Speech depends on device support and can use the browser’s online voice service.
+
+## Monsoon Circle story
+
 
 ![Illustrated title screen with Aadi overlooking the arcade](docs/qa/Title.jpg)
 
 A storm has knocked out the neighborhood radio station. Ride as Aadi, a courier on his first shift, and help Mira and Rafi get a transmitter to the park. The six jobs take you through 19 stops along two ring roads, eight avenues and a market inspired by central Delhi.
 
-## Play
 
-Start a game or continue your local save. Tap **हिन्दी** on the opening screen to play in Hindi. The first scooter is next to Aadi. Follow the dotted route on the map and enter the gold circle at each stop. The gold chevron shows the destination, which can be around a corner. Cyan dots are your other parked rides.
+Choose Monsoon Circle or Continue Story to open the separate story save. Tap **हिन्दी** on the opening screen to play in Hindi. The first scooter is next to Aadi. Follow the dotted route on the map and enter the gold circle at each stop. The gold chevron shows the destination, which can be around a corner. Cyan dots are your other parked rides.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
@@ -23,7 +53,7 @@ Start a game or continue your local save. Tap **हिन्दी** on the open
 
 **Escape.** Hard impacts can raise the pursuit level to three stars. Once the initial pursuit has started, get more than 29 m from all pursuing units and stay clear for five seconds. Stopping near a patrol for three seconds costs up to ₹100.
 
-**Keep progress.** One local slot saves on checkpoints, every six simulation seconds, on pause and when leaving. A failed timer resets the clock for the remaining stops. Once the station comes back on air, stay in the district for free roam. New Game asks before replacing progress. Storage is per browser and origin. Keep using the same link to continue.
+**Keep progress.** One local slot saves on checkpoints, every six simulation seconds, on pause and when leaving. A failed timer resets the clock for the remaining stops. Once the station comes back on air, stay in the district for free roam. Restart Story asks before replacing progress. Storage is per browser and origin. Keep using the same link to continue.
 
 ## Run locally
 
@@ -43,6 +73,7 @@ npx playwright install --with-deps chromium
 npm run e2e
 npm run smoke
 npm run soak
+node tests/delhi-soak.mjs
 npm run preview
 ```
 

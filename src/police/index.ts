@@ -1,10 +1,10 @@
 import * as T from 'three'
-import { step, offset, dist, delta, cast, Wall, polar } from '../core/math'
+import { step, offset, dist, delta, cast, Wall, polar, Point } from '../core/math'
 import { vehicle } from '../vehicles/design'
 import { shade } from '../core/model'
 import { spokes } from '../world/map'
 import type { Player } from '../player/controller'
-export function patrol(scene: T.Scene, walls: Wall[]) {
+export function patrol(scene: T.Scene, walls: Wall[], gps?: (a: Point, b: Point) => Point[]) {
   const units = Array.from({ length: 3 }, () => {
     const body = vehicle('suv', '#eee8d6', true)
     body.castShadow = false
@@ -30,7 +30,9 @@ export function patrol(scene: T.Scene, walls: Wall[]) {
     const angle = Math.atan2(p.pos.x, p.pos.z)
     const r = Math.hypot(p.pos.x, p.pos.z) > 76 ? 101 : 50
     const side = Math.cos(angle - p.c.heading + Math.PI / 2) > 0 ? -1 : 1
-    const from = polar(angle + (side * (16 + h.level * 5)) / r, r)
+    const from = gps
+      ? gps(offset(p.pos, p.c.heading, -(23 + h.level * 9)), p.pos)[0]
+      : polar(angle + (side * (16 + h.level * 5)) / r, r)
     u.group.visible = true
     u.p.set(from.x, 0, from.z)
     u.group.rotation.y = angle - (side * Math.PI) / 2
@@ -54,17 +56,23 @@ export function patrol(scene: T.Scene, walls: Wall[]) {
       u.flash.material.color.setHex(Math.floor(t * 7) % 2 ? 0xff3129 : 0x008dff)
       let aim = Math.atan2(p.x - u.p.x, p.z - u.p.z)
       if (cast(u.p, aim, d, walls, 1) < d) {
-        const a = Math.atan2(u.p.x, u.p.z),
-          b = Math.atan2(p.x, p.z)
-        const r = Math.hypot(u.p.x, u.p.z) > 76 ? 101 : 50
-        const exit = spokes.reduce((best, x) =>
-          Math.abs(delta(x, b)) < Math.abs(delta(best, b)) ? x : best,
-        )
-        const wp = polar(
-          Math.abs(delta(a, exit)) < 0.08 ? exit : a + Math.sign(delta(exit, a)) * 0.135,
-          Math.abs(delta(a, exit)) < 0.08 ? Math.hypot(p.x, p.z) : r,
-        )
-        aim = Math.atan2(wp.x - u.p.x, wp.z - u.p.z)
+        if (gps) {
+          const way = gps(u.p, p)
+          const next = way.find((w) => dist(w, u.p) > 3) || p
+          aim = Math.atan2(next.x - u.p.x, next.z - u.p.z)
+        } else {
+          const a = Math.atan2(u.p.x, u.p.z),
+            b = Math.atan2(p.x, p.z)
+          const r = Math.hypot(u.p.x, u.p.z) > 76 ? 101 : 50
+          const exit = spokes.reduce((best, x) =>
+            Math.abs(delta(x, b)) < Math.abs(delta(best, b)) ? x : best,
+          )
+          const wp = polar(
+            Math.abs(delta(a, exit)) < 0.08 ? exit : a + Math.sign(delta(exit, a)) * 0.135,
+            Math.abs(delta(a, exit)) < 0.08 ? Math.hypot(p.x, p.z) : r,
+          )
+          aim = Math.atan2(wp.x - u.p.x, wp.z - u.p.z)
+        }
       }
       obj.rotation.y += delta(aim, obj.rotation.y) * step * 5
       const speed = Math.min(8.1 + h.level * 1.57, Math.max(0, d - 2.25) * 4)

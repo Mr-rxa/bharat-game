@@ -1,5 +1,5 @@
 import './title.css'
-import { illustration } from './poster'
+import cover from '../delhi/cover.webp?inline'
 import { dialogs } from './dialogs'
 import { initial } from '../missions/story'
 import { Settings, key, load, write } from '../save'
@@ -31,24 +31,24 @@ const logo = `<svg class="word" viewBox="0 0 630 148" fill="currentColor" fill-r
 export function title(
   prefs: Settings,
   audio: ReturnType<typeof sound>,
-  launch: (resume: boolean) => void,
+  launch: (resume: boolean, city: boolean) => void,
 ) {
   const saved = load()
   $('ui').innerHTML =
     `<div id="title"><div id="art"></div><div id="paper"></div><div id="tools"></div><section id="mainMenu"></section><div id="location"></div></div><div id="overlay" hidden></div>`
-  const background = URL.createObjectURL(new Blob([illustration()], { type: 'image/svg+xml' }))
+  const background = cover
   $('art').style.backgroundImage = 'url(' + background + ')'
   const h = (en: string, hi: string) => (prefs.lang ? hi : en)
   let prevVol = prefs.volume || 55,
     loading = false
-  function start(resume: boolean) {
+  function start(resume: boolean, city = true) {
     if (loading) return
     loading = true
     audio.start()
     audio.ui()
     $('mainMenu').classList.add('loading')
     $('play').innerHTML = '<i></i>' + h('Loading', 'लोड हो रहा है')
-    launch(resume)
+    launch(resume, city)
   }
   function apply() {
     audio.volume()
@@ -73,21 +73,23 @@ export function title(
     $('tools').innerHTML =
       `<button id="language" aria-label="English / हिन्दी">${icon('globe')}${h('हिन्दी', 'English')}</button><button id="mute" aria-label="${h('Toggle sound', 'आवाज़')}">${icon(prefs.volume ? 'volume' : 'silent')}</button>`
     $('mainMenu').innerHTML = `<div class="stamp"><i></i><b>भारत</b><i></i></div>
- ${logo}<h1><span>${h('MONSOON CIRCLE', 'मानसून सर्कल')}</span></h1>
- <div class="menuActions"><button class="primary" id="play">${icon('play')}<span>${saved ? h('Continue', 'जारी रखें') : h('Start Game', 'खेल शुरू करें')}</span>${icon('arrow')}</button>
- ${saved ? '<button id="fresh">' + h('New Game', 'नया खेल') + '</button>' : ''}
+ ${logo}<h1><span>${h('DELHI STREETS', 'दिल्ली की गलियाँ')}</span></h1>
+ <div class="menuActions"><button class="primary" id="play">${icon('play')}<span>${h('Play Delhi', 'दिल्ली खेलें')}</span>${icon('arrow')}</button>
+ <button id="classic">${icon('book')}${saved ? h('Continue Story', 'कहानी जारी रखें') : h('Monsoon Circle  ·  Story', 'मानसून सर्कल  ·  कहानी')}</button>
+ ${saved ? '<button id="fresh">' + h('Restart Story', 'नई कहानी') + '</button>' : ''}
  <div class="minor"><button id="settings">${icon('gear')}${h('Settings', 'सेटिंग्स')}</button><i></i><button id="help">${icon('book')}${h('How to Play', 'कैसे खेलें')}</button></div></div>`
     $('location').innerHTML = icon('pin') + h('NEW DELHI, INDIA', 'नई दिल्ली, भारत')
     $('play').onclick = () => start(!!saved)
+    $('classic').onclick = () => start(!!saved, false)
     if (saved)
       $('fresh').onclick = () => {
         $('overlay').hidden = false
         $('overlay').innerHTML =
-          `<section class="dialog"><h1>${h('Start over?', 'फिर से खेलें?')}</h1><p>${h('Starting a new game replaces your saved delivery.', 'नया खेल शुरू करने से पुराना सेव मिट जाएगा।')}</p><button id="cancel">${h('Cancel', 'रद्द करें')}</button><button id="yes" class="primary">${h('New Game', 'नया खेल')}</button></section>`
+          `<section class="dialog"><h1>${h('Start over?', 'फिर से खेलें?')}</h1><p>${h('Starting a new game replaces your saved delivery.', 'नया खेल शुरू करने से पुराना सेव मिट जाएगा।')}</p><button id="cancel">${h('Cancel', 'रद्द करें')}</button><button id="yes" class="primary">${h('Restart Story', 'नई कहानी')}</button></section>`
         $('cancel').onclick = back
         $('yes').onclick = () => {
           $('overlay').hidden = true
-          start(false)
+          start(false, false)
         }
       }
     $('settings').onclick = () => menus.settings(back)
@@ -111,10 +113,10 @@ export function title(
     }
   }
   window.onkeydown = (e) => {
+    if (loading) return
     if (e.code === 'Escape') back()
     if (e.code === 'Enter' && $('overlay').hidden && document.activeElement === document.body)
       start(!!saved)
   }
   draw()
-  return () => URL.revokeObjectURL(background)
 }

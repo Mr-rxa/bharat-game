@@ -1,3 +1,4 @@
+import { reactions } from './audio/reactions'
 import { route } from './missions/navigate'
 import { monsoon, climate } from './weather'
 import { sound } from './audio'
@@ -50,6 +51,7 @@ export async function start(
     hud = interfaceLayer(scene, player, state, settings, police)
   const weather = climate(scene, sun, hemi, ground, renderer)
   const hi = hud.hi
+  const fx = reactions(settings, (s) => hud.notify(s, 2.5))
   let time = 0,
     cooldown = 0,
     playing = false,
@@ -102,6 +104,7 @@ export async function start(
     apply()
   }
   function stop() {
+    fx.stop()
     audio.pause()
     playing = false
     keys.release()
@@ -190,7 +193,10 @@ export async function start(
           break
         }
     }
-    if (c.impact) audio.hit()
+    if (c.impact) {
+      audio.hit()
+      fx.play(0)
+    }
     const chase = police.update(player, time)
     if (chase === 'fine') {
       const bill = Math.min(state.cash, 100)
@@ -209,6 +215,7 @@ export async function start(
     else if (event) {
       stop()
       menus.milestone(event, tip)
+      fx.play(event === 'timeout' ? 2 : 1)
     }
     if (event || time - lastSave >= 6) save()
   }

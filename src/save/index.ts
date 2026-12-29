@@ -7,6 +7,7 @@ export const defaults = () => ({
   quality: 1,
   controls: 0,
   music: true,
+  reactions: 1,
   sensitivity: 50,
 })
 export type Settings = ReturnType<typeof defaults>
@@ -21,6 +22,7 @@ export function prefs() {
         v[k] <= { lang: 1, volume: 100, quality: 2, controls: 2, sensitivity: 100 }[k]
       )
         s[k] = v[k]
+    if ([0, 1, 2].includes(v.reactions)) s.reactions = v.reactions
     s.music = v.music !== false
   } catch {}
   return s

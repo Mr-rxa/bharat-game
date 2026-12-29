@@ -5,13 +5,14 @@ import { rider } from './rider'
 import { physics } from '../core/sim'
 import { fleet } from '../vehicles/fleet'
 import { drive, crash } from '../vehicles/drive'
-export async function controller(scene: T.Scene, walls: Wall[]) {
+export async function controller(scene: T.Scene, walls: Wall[], city = false) {
   const player = rider()
   scene.add(player.root)
-  const sim = await physics(walls),
+  const sim = await physics(walls, city),
     { rides, nearest } = fleet(scene)
   const c = {
     braking: false,
+    first: false,
     yaw: Math.PI / 2,
     pitch: 0.206,
     heading: Math.PI / 2,
@@ -74,7 +75,7 @@ export async function controller(scene: T.Scene, walls: Wall[]) {
         jump,
         rain,
         c.level,
-        (edge > 7.55 ? 0.053 : 0) +
+        (!city && edge > 7.55 ? 0.053 : 0) +
           Math.sin(pos.x * 3 + pos.z * 3) * Math.min(0.028, 0.002 * Math.abs(m.speed)),
       )
       c.heading = m.heading
@@ -131,6 +132,18 @@ export async function controller(scene: T.Scene, walls: Wall[]) {
   function follow(camera: T.PerspectiveCamera, dt: number) {
     const v = ride(),
       wanted = (v ? 7.4 : 4.67) * (camera.aspect < 0.8 ? 1.39 : 1)
+    if (c.first) {
+      const a = c.pitch - 0.17
+      camera.position.set(
+        pos.x - (c.mounted === 0 ? 0.31 : 0) * Math.sin(c.heading),
+        pos.y + (v ? [1.67, 1.44, 1.51][c.mounted] : 1.65),
+        pos.z - (c.mounted === 0 ? 0.31 : 0) * Math.cos(c.heading),
+      )
+      camera.lookAt(pos.x + Math.sin(c.yaw), camera.position.y - Math.tan(a), pos.z + Math.cos(c.yaw))
+      player.root.visible = false
+      for (const o of rides) o.mesh.visible = o !== v || c.mounted === 0
+      return
+    }
     const clear = cast(pos, c.yaw + Math.PI, wanted, walls, 0.35)
     boom = Math.min(clear, boom + dt * 8)
     const y = pos.y + (v ? 1.53 : 1.31)
