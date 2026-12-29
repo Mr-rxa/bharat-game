@@ -1,0 +1,34 @@
+# Verification of BHARAT · Monsoon Circle
+
+## Release candidate
+
+Local Cloud runner with Node 24.22.3, Playwright 1.56.1 and system Chromium 156.0.8078.79 on Linux. WebGL used SwiftShader. The test runner used the equivalent of the following commands, with CHROME_PATH set to /usr/bin/chromium.
+
+| Command | Observed result |
+| --- | --- |
+| npm test | 10 tests passed. Includes camera slab intersections, turning, wet grip, collisions, blocked lanes, signal timing, mission deadlines, tips, purchases, saves and routing. |
+| npm run build | Strict TypeScript and Vite passed. The HTML, CSS and both JavaScript bundles total 2,820,896 bytes before compression. This counts the game code loaded after Start. |
+| npm run e2e | Six Playwright tests passed across two viewports in about 1.5 minutes. No page exceptions or console errors were recorded. |
+| npm run smoke | Loaded the production output from a /bharat-game/ subpath at 844 × 390. The title and first job opened, the QA hook was absent in both the bundles and the browser, and there were no console errors. |
+| npm run offline | Generated a 2,833,151-byte self-contained file. Chromium loaded it via a local HTTP server with one document request, switched to Low, started the game and boarded the scooter. Direct local file navigation was blocked by the managed Chromium policy. |
+
+## Campaign and rendering
+
+The development-only bot steers the runner through the same keyboard actions, collision world and goal-radius checks as a player. It advances fixed steps manually. It does not teleport on the story run. The dedicated vehicle checks reposition the player to isolate boarding and pursuit behavior. The final story was completed in 126.82 simulated seconds at each size, visiting 19 stops and earning ₹2,450 on foot. Both runs displayed the ending, entered free roam and reloaded the completed game.
+
+| Viewport | Sampled frames | Max draw calls | Max triangles |
+| --- | ---: | ---: | ---: |
+| 390 × 844 with touch | 8 | 116 | 288,326 |
+| 1920 × 1080 | 8 | 120 | 291,266 |
+
+The counter sums Three.js passes within each measured frame, including the secondary camera and shadow updates when active. Frames were sampled at the start, on the first intermediate stop of each job, and in free roam. This is a sample, not a bound on every possible camera position. No physical phone or laptop was available to establish 30 or 60 fps.
+
+The menu checks used the English and Hindi toggle, help, settings, keyboard and touch boarding, orientation change, pause, save and continue. The vehicle checks exercised acceleration and braking on each of the three vehicles, entry and exit, all three police levels, escape after relocation, nighttime rendering and the SUV switch. Audio execution ran in Chromium. Listening quality and native multi-finger ergonomics remain unverified. The Rapier library emits a deprecation warning on initialization in development.
+
+## Soak methodology
+
+The first run stopped at a workspace restart. A fresh run used the M5 simulation before the last detail and HUD edits. It parked the rider on the scooter with mission deadlines disabled, advanced 120 fixed ticks per two wall seconds and drew a rotating view after each batch. Traffic, pedestrians, physics, weather and audio stayed enabled. A forced collection preceded each one-minute sample. The test checks rendering resource counts and flags a post-warmup JavaScript heap rise of 2 MB or more. It does not measure total GPU or browser process memory. This is a stability test, not a frame-rate benchmark.
+
+**Result.** The new run completed 36,000 simulation ticks over 600.798 wall seconds with zero recorded errors or crashes. Longest continuous traffic stop was 5.183 seconds and the least-travelled car moved 2,134.88 m. Three.js reported 53 geometries and six textures at every sample. The collected JS heap rose from 8.896 MB at minute one to 9.211 MB at minute ten, a 0.315 MB increase. This met the threshold, but does not prove zero memory growth. See the [minute samples](qa/soak.json).
+
+A separate production check used two simulated touch pointers at 390 × 844. The left stick and Drift button both held pointer capture, the scooter reached 15 km/h, the stick returned to center on release, and the browser reported no errors. Input on physical phones still needs field testing.

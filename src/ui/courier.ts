@@ -1,7 +1,6 @@
-
 // The opening rider is rendered separately so that the phone crop can keep the helmet in frame.
-export function courier(){
- return `<g transform="translate(1117 823) scale(1.04)" stroke-linecap="round" stroke-linejoin="round">
+export function courier() {
+  return `<g transform="translate(1117 823) scale(1.04)" stroke-linecap="round" stroke-linejoin="round">
  <ellipse rx="223" ry="18" fill="#071c2b" opacity=".8"/>
  <path fill="#132335" opacity=".8" d="M-107 -6L48 -11L177 20L71 23L155 34L-108 48L-20 28L-95 26L-42 18L-183 16Z"/>
  <path fill="#ee3b1d" opacity=".72" d="M3 6L73 3L43 12L112 15L32 22L74 26L58 33L94 36L12 44L-21 40L20 32L-2 28L34 22L-5 19L24 14Z"/>
