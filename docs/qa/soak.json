@@ -1,0 +1,82 @@
+[
+  {
+    "heapMB": 8.896,
+    "time": 59.999999999997875,
+    "maxStop": 5.166666666666654,
+    "minTravel": 216.00362048797618,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 8.97,
+    "time": 119.99999999999447,
+    "maxStop": 5.166666666666654,
+    "minTravel": 430.41095240749394,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 8.987,
+    "time": 180.00000000003539,
+    "maxStop": 5.18333333333332,
+    "minTravel": 644.9357488525926,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.003,
+    "time": 240.00000000008313,
+    "maxStop": 5.18333333333332,
+    "minTravel": 853.9440821859376,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.023,
+    "time": 300.0000000000558,
+    "maxStop": 5.18333333333332,
+    "minTravel": 1068.3522276572498,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.088,
+    "time": 360.00000000000125,
+    "maxStop": 5.18333333333332,
+    "minTravel": 1282.760373437113,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.09,
+    "time": 419.9999999999467,
+    "maxStop": 5.18333333333332,
+    "minTravel": 1497.0518744103024,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.1,
+    "time": 479.9999999998921,
+    "maxStop": 5.18333333333332,
+    "minTravel": 1706.060207743494,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.204,
+    "time": 539.9999999998375,
+    "maxStop": 5.18333333333332,
+    "minTravel": 1920.468332105484,
+    "geometries": 53,
+    "textures": 6
+  },
+  {
+    "heapMB": 9.211,
+    "time": 599.999999999783,
+    "maxStop": 5.18333333333332,
+    "minTravel": 2134.8764774702613,
+    "geometries": 53,
+    "textures": 6
+  }
+]
