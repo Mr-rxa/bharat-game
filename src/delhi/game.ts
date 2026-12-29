@@ -8,12 +8,15 @@ import { controller } from '../player/controller'
 import { crash } from '../vehicles/drive'
 import { patrol } from '../police'
 import { prefs, write, key } from '../save'
-import { initial, rideNames } from '../missions/story'
+import { initial } from '../missions/story'
 import { $ } from '../ui/hud'
 import { input } from '../ui/input'
 import { dialogs } from '../ui/dialogs'
 import { buildCity } from './world'
-import { streetscape } from './traffic'
+import { duel } from './duel'
+import { finish } from './finish'
+import { brawl } from './brawl'
+import { streetscape, trafficKinds } from './traffic'
 import { nearest, route, spots, toGeo, streetView } from './network'
 import { dashboard } from './hud'
 import { career, jobs } from './jobs'
@@ -54,6 +57,22 @@ export async function start(
   const hud = dashboard(scene, player, settings, game),
     { h, tell } = hud
   const fx = reactions(settings, (s) => hud.banner('quote', s))
+  const fight = brawl(scene, walls, player, game, hud, audio, fx)
+  function toggleFight() {
+    if (fight.state.active) {
+      fight.clear()
+      tell(h('Left the fight', 'लड़ाई छोड़ दी'))
+      return
+    }
+    if (race.state.active || mission.id >= 0 || police.h.level) {
+      tell(h('Finish your event or lose the patrol first.', 'पहले इवेंट पूरा करें या पुलिस से बचें।'))
+      return
+    }
+    if (!playing) play()
+    fight.start()
+  }
+  const race = duel(scene, player, game, hud, audio, fx)
+  const polish = finish(scene, player, road)
   const debug = import.meta.env.DEV && location.search.includes('delhiqa')
   let time = 0,
     sky = 0,
@@ -76,6 +95,7 @@ export async function start(
     renderer.shadowMap.enabled = !!settings.quality
     renderer.shadowMap.needsUpdate = true
     c.level = profile.level + 1
+    document.documentElement.lang = settings.lang ? 'hi' : 'en'
     audio.volume()
   }
   function mount(i: number) {
@@ -97,6 +117,8 @@ export async function start(
     return true
   }
   function depot() {
+    race.stop()
+    fight.clear()
     const n = spots[profile.base].point,
       a = n.links.find((l) => l.legal)?.angle ?? n.links[0].angle
     game.mark()
@@ -123,6 +145,8 @@ export async function start(
   }
   function stop() {
     playing = false
+    turn = 0
+    boosting = false
     keys.release()
     audio.pause()
     fx.stop()
@@ -146,14 +170,87 @@ export async function start(
     return el
   }
   const back = () => button(h('Back', 'वापस'), pauseMenu, true)
+  const wraps = [
+    { name: ['Factory', 'असली रंग'], unlocked: () => true, color: '' },
+    {
+      name: ['Sunset gold', 'सुनहरा'],
+      unlocked: () => profile.lap > 0,
+      color: '#f4a01c',
+      goal: ['Win a duel', 'रेस जीतें'],
+    },
+    {
+      name: ['Rani pink', 'रानी गुलाबी'],
+      unlocked: () => profile.winsFight > 0,
+      color: '#db2163',
+      goal: ['Win a fight', 'लड़ाई जीतें'],
+    },
+    {
+      name: ['Jade green', 'हरा'],
+      unlocked: () => profile.visits === 2047,
+      color: '#09a381',
+      goal: ['Visit 11 places', '11 स्थान घूमें'],
+    },
+  ]
+  const surfaces = rides.slice(2).map((o, i) => {
+    const attr = o.mesh.geometry.getAttribute('color')
+    const stock = new T.Color(['#e2dbc7', '#124589', '#cf3722'][i])
+    const ids = Array.from({ length: attr.count }, (_, k) => k).filter(
+      (k) =>
+        Math.abs(attr.getX(k) - stock.r) +
+          Math.abs(attr.getY(k) - stock.g) +
+          Math.abs(attr.getZ(k) - stock.b) <
+        0.0001,
+    )
+    return { stock, attr, ids }
+  })
+  function repaint(i: number) {
+    if (!wraps[i].unlocked()) i = 0
+    profile.wrap = i
+    for (const { stock, attr, ids } of surfaces) {
+      const col = i ? new T.Color(wraps[i].color) : stock
+      ids.forEach((k) => attr.setXYZ(k, col.r, col.g, col.b))
+      attr.needsUpdate = true
+    }
+    save()
+  }
+  repaint(profile.wrap)
+  function paints() {
+    open(
+      h('Car colours', 'कार के रंग'),
+      '<p>' + h('Applies to both SUVs and the sedan.', 'दोनों एसयूवी और सेडान पर लागू।') + '</p>',
+    )
+    wraps.forEach((w, i) => {
+      const label = w.name[settings.lang] + (i === profile.wrap ? ' ✓' : '')
+      const el = button(
+        `<div>${label}<span>${w.unlocked() ? '' : w.goal?.[settings.lang]}</span></div><i style="width:48px;height:23px;border-radius:6px;background:${w.color || 'linear-gradient(105deg,#fff,#214e88,#cf3722)'}"></i>`,
+        () => {
+          repaint(i)
+          play()
+        },
+      )
+      el.disabled = !w.unlocked()
+    })
+    button(h('Back', 'वापस'), garage, true)
+  }
   function garage() {
+    if (fight.state.active || race.state.active) {
+      play()
+      tell(h('Leave the fight to change rides', 'पहले लड़ाई छोड़ें'))
+      return
+    }
     open(
       h('Garage', 'गैराज') + '  ·  ₹' + profile.cash,
       `<p>${h('Park before changing rides. Upgrades improve every engine.', 'गाड़ी बदलने से पहले रुकें। सुधार सभी इंजन पर लागू होगा।')}</p>`,
     )
     rides.forEach((r, i) =>
       button(
-        rideNames[i][settings.lang] +
+        [
+          ['City scooter', 'स्कूटर'],
+          ['Delhi auto', 'दिल्ली ऑटो'],
+          ['Highway SUV', 'एसयूवी'],
+          ['Dilli LX · Sedan', 'दिल्ली एलएक्स · सेडान'],
+          ['Aravali 4×4 · SUV', 'अरावली 4×4'],
+        ][i][settings.lang] +
           '  ·  ' +
           Math.round(100 - r.state.wear) +
           '% ♥' +
@@ -167,6 +264,10 @@ export async function start(
           play()
         },
       ),
+    )
+    button(
+      h('Car colours', 'कार के रंग') + '  ·  ' + wraps.filter((w) => w.unlocked()).length + '/4',
+      paints,
     )
     const price = (profile.level + 1) * 500
     button(
@@ -191,9 +292,9 @@ export async function start(
   function soundboard() {
     const el = open(
       h('Meme reactions', 'मीम संवाद'),
-      `<p>${h('Hindi speech uses device voices. 18+ enables strong language and your own audio. Choose clips you own, up to 2 MB. Only the first 8 seconds play.', 'हिंदी आवाज़ फ़ोन पर निर्भर है। 18+ में गाली और आपकी अपनी ऑडियो। अधिकतम 2 MB, पहले 8 सेकंड।')}</p>`,
+      `<p>${h('Hindi by Sonali Ekka, from Do Sakhiyan on LibriVox. 18+ lets you use your own clips, including strong language. Up to 2 MB and 8 seconds.', 'लिब्रीवॉक्स पर दो सखियाँ से सोनाली एक्का की आवाज़। 18+ में अपनी ऑडियो चुनें। अधिकतम 2 MB, पहले 8 सेकंड।')}</p>`,
     )
-    const opts = [h('Off', 'बंद'), h('Clean', 'साफ़'), h('18+ Explicit', '18+ गाली')]
+    const opts = [h('Off', 'बंद'), h('Clean', 'साफ़'), h('18+ Custom clips', '18+ अपनी आवाज़')]
     button(
       opts[settings.reactions] + '   ⇄',
       () => {
@@ -238,7 +339,7 @@ export async function start(
   }
   function atlas() {
     hud.recalc()
-    const busy = mission.id >= 0
+    const busy = mission.id >= 0 || race.state.active
     open(
       h('City map', 'शहर का नक्शा'),
       `<p>${busy ? h('Finish or cancel your job to pin a destination.', 'पहले काम पूरा या रद्द करें।') : h('Tap a road to set GPS. Visit gold dots for ₹75 each.', 'रास्ता चुनें। हर सुनहरे बिंदु के लिए ₹75।')}  ·  ${profile.visits.toString(2).replaceAll('0', '').length}/11</p>
@@ -263,14 +364,54 @@ export async function start(
     button(h('Resume', 'जारी रखें'), play, true)
     if (game.target())
       button(busy ? h('Cancel job', 'काम रद्द करें') : h('Clear route', 'रास्ता हटाएँ'), () => {
+        if (race.state.active) race.stop()
         game.mark()
         play()
       })
   }
   function board() {
-    open(h('Street jobs', 'काम') + '  ·  ' + profile.wins)
+    if (fight.state.active) return
+    open(h('Street events', 'इवेंट') + '  ·  ' + profile.wins)
+    if (race.state.active) {
+      button(h('Retire from race', 'रेस छोड़ें'), () => {
+        race.stop()
+        play()
+      })
+      button(h('Resume', 'जारी रखें'), play, true)
+      return
+    }
+    if (mission.id < 0) {
+      button(
+        `<div>${h('Ring duel', 'सर्कल मुकाबला')}<span>${h('Beat the rival through 12 gates on Inner Circle', 'इनर सर्कल के 12 द्वार पार करें')}${profile.lap ? ' · ' + profile.lap.toFixed(1) + 's' : ''}</span></div><strong>₹1,100</strong>`,
+        () => {
+          if (police.h.level) {
+            play()
+            tell(h('Lose the patrol first', 'पहले पुलिस से बचें'))
+            return
+          }
+          if (!player.ride()) mount(profile.ride)
+          for (const o of rides)
+            if (o !== player.ride() && Math.abs(Math.hypot(o.p.x - 19, o.p.z - 9) - 125) < 13) {
+              const a = Math.atan2(o.p.x - 19, o.p.z - 9)
+              o.p.set(19 + Math.sin(a) * 139, 0, 9 + Math.cos(a) * 139)
+            }
+          race.start()
+          play()
+          fx.play(4)
+        },
+      ).id = 'duel'
+      button(
+        `<div>${h('Street fight', 'लड़ाई')}<span>${h('3 rounds  ·  Bat, fists or paint pistol', 'तीन दौर  ·  बल्ला, मुक्का या पेंट पिस्टल')}<br>${profile.winsFight} KO wins  ·  ×${profile.bestCombo}</span></div><strong>₹600+</strong>`,
+        () => {
+          play()
+          toggleFight()
+        },
+      )
+      button(h('Change ride', 'गाड़ी बदलें'), garage)
+    }
     if (mission.id >= 0)
       button(h('Cancel current job', 'काम रद्द करें'), () => {
+        if (race.state.active) race.stop()
         game.mark()
         play()
       })
@@ -314,7 +455,12 @@ export async function start(
     open(h('Paused', 'विराम'))
     button(h('Resume', 'जारी रखें'), play, true)
     button(h('Map & Street View', 'नक्शा और स्ट्रीट व्यू'), atlas)
-    button(h('Street jobs', 'काम'), board)
+    if (fight.state.active)
+      button(h('Leave fight', 'लड़ाई छोड़ें'), () => {
+        fight.clear()
+        play()
+      })
+    else button(h('Street events', 'इवेंट'), board)
     button(h('Garage', 'गैराज'), garage)
     button(h('Meme sounds  ·  18+', 'मीम आवाज़ें  ·  18+'), soundboard)
     button(h('Settings & controls', 'सेटिंग्स और नियंत्रण'), () => menus.settings(pauseMenu))
@@ -326,9 +472,10 @@ export async function start(
   }
   const pause = () => (playing ? pauseMenu() : play())
   const enter = () => {
+    if (fight.state.active || race.state.active) return
     const car = nearby()
     if (!player.ride() && car && player.nearest(pos) < 0) {
-      const kind = car.slot % 6 === 2 ? 0 : car.slot % 2 ? 1 : 2
+      const kind = rides.findIndex((r) => r.state.kind === trafficKinds[car.slot % trafficKinds.length])
       player.warp(car, car.yaw)
       car.x = car.z = 9999
       mount(kind)
@@ -341,10 +488,14 @@ export async function start(
   }
   const keys = input(player, settings, () => playing, pause, enter, audio.horn)
   const cameraMode = () => {
+    if (fight.state.active) return
     c.first = !c.first
     c.yaw = c.heading
     c.pitch = 0.206
   }
+  $('fight').onclick = toggleFight
+  $('weapon').onclick = fight.change
+  $('attack').addEventListener('pointerdown', fight.tap)
   $('camera').onclick = cameraMode
   $('mission').onclick = $('map').onclick = atlas
   $('jobs').onclick = board
@@ -354,6 +505,9 @@ export async function start(
       if (e.code === 'KeyM' && $('atlas')) play()
       return
     }
+    if (e.code === 'KeyF') toggleFight()
+    if (e.code === 'KeyQ') fight.change()
+    if (e.code === 'KeyX' && fight.state.active) fight.tap()
     if (e.code === 'KeyV') cameraMode()
     if (e.code === 'KeyM') atlas()
     if (e.code === 'KeyJ') board()
@@ -367,10 +521,44 @@ export async function start(
   // Reward a controlled drift when the rider straightens out without an impact.
   let slide = 0,
     settled = 0
+  let turn = 0,
+    boost = 100,
+    boosting = false
+  const throttle = () => {
+    if (boost > 6 && player.ride()) boosting = true
+  }
+  $('nitro').onpointerdown = (e) => {
+    $('nitro').setPointerCapture(e.pointerId)
+    throttle()
+  }
+  $('nitro').onlostpointercapture = () => (boosting = false)
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyN' && !e.repeat && playing) throttle()
+  })
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'KeyN') boosting = false
+  })
+  $('speed').onclick = audio.horn
   function tick() {
     if (!playing) return
     const k = keys.read()
-    player.move(k.up, k.side, k.fast, k.jump, monsoon(sky))
+    if (!player.ride()) boosting = false
+    const countdown = race.state.active && race.state.time < 0
+    turn += (k.side - turn) * (k.side ? 0.24 : 0.4)
+    if (boosting && player.ride() && !countdown) {
+      boost = Math.max(0, boost - step * 28)
+      if (!boost) boosting = false
+    } else boost = Math.min(100, boost + step * 4)
+    c.turbo = boosting && !!player.ride() && !countdown
+    player.move(
+      countdown ? 0 : c.turbo ? 1 : k.up,
+      player.ride() ? turn : k.side,
+      k.fast,
+      k.jump,
+      monsoon(sky),
+    )
+    race.tick()
+    fight.tick(k.fire, k.guard)
     time += step
     sky += step
     cooldown -= step
@@ -381,11 +569,12 @@ export async function start(
       rides.map((r) => r.p),
       c.speed,
     )
+    road.racing(race.state.active)
     if (
       player.ride() &&
       cooldown < 0 &&
       Math.abs(c.speed) > 3 &&
-      road.cars.some((v) => dist(pos, v) < 1.91)
+      road.cars.some((v) => !v.hidden && dist(pos, v) < 1.91)
     ) {
       c.impact = Math.abs(c.speed)
       crash(player.ride().state, c.impact)
@@ -412,7 +601,7 @@ export async function start(
     }
     shake = Math.max(0, shake - step)
     const old = police.h.level
-    const result = police.update(player, time)
+    const result = race.state.active ? '' : police.update(player, time)
     if (old < police.h.level) signal = 2.5
     if (signal > 0 && signal <= step && police.h.level) fx.play(3)
     if (result === 'fine') {
@@ -425,9 +614,11 @@ export async function start(
       tell(h('Patrol lost', 'पुलिस से बच गए'))
       fx.play(1)
     }
-    const visited = game.visit(pos)
+    const visited = race.state.active ? -1 : game.visit(pos)
     if (visited > 0) tell(spots[visited].name[settings.lang] + '  +₹75')
-    const event = game.tick(pos, c.mounted, c.speed, c.impact, police.h.level, result === 'fine')
+    const event = race.state.active
+      ? ''
+      : game.tick(pos, c.mounted, c.speed, c.impact, police.h.level, result === 'fine')
     if (event === 'park') tell(h('Stop the auto in the circle', 'ऑटो को गोले में रोकें'), 850)
     if (event === 'escape') tell(h('Lose the patrol first', 'पहले पुलिस से बचें'), 850)
     if (event === 'gate') {
@@ -457,6 +648,11 @@ export async function start(
   function render(dt: number) {
     road.draw(pos, time)
     player.follow(camera, dt)
+    if (fight.state.active) {
+      camera.translateX(0.75)
+      camera.position.y += 0.46
+      camera.lookAt(pos.x + 2 * Math.sin(c.yaw), 1.08, pos.z + 2 * Math.cos(c.yaw))
+    }
     if (shake) camera.position.y += Math.sin(time * 82) * shake * 0.6
     camera.updateMatrixWorld()
     if (sun.target.position.distanceTo(pos) > 10) {
@@ -471,6 +667,16 @@ export async function start(
       !!nearby(),
       police.units.filter((u) => u.group.visible).map((u) => u.p),
     )
+    if (race.state.active) $('kicker').textContent = h('INNER CIRCLE  /  DUEL', 'इनर सर्कल / रेस')
+    race.draw()
+    fight.draw()
+    $('nitro').style.setProperty('--charge', boost + '%')
+    $('hud').classList.toggle('turbo', c.turbo)
+    polish(camera, sky, c.turbo)
+    const fov =
+      60 + (camera.aspect < 0.75 ? 6 : 0) + Math.min(10, Math.abs(c.speed) * 0.27) + (c.turbo ? 6 : 0)
+    camera.fov += (fov - camera.fov) * Math.min(1, dt * 8)
+    camera.updateProjectionMatrix()
     weather.update(camera, sky, settings.quality)
     ;(scene.fog as T.FogExp2).density *= 0.44
     audio.tick(
@@ -502,7 +708,22 @@ export async function start(
   render(0.02)
   if (import.meta.env.DEV && debug)
     Object.assign(window, {
-      __delhi: { tick, render, game, player, road, renderer, police, board, play, fx, spots, keys },
+      __delhi: {
+        race,
+        fight,
+        tick,
+        render,
+        game,
+        player,
+        road,
+        renderer,
+        police,
+        board,
+        play,
+        fx,
+        spots,
+        keys,
+      },
     })
   if (!debug || !location.search.includes('manual')) requestAnimationFrame(frame)
 }

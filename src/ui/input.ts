@@ -11,6 +11,29 @@ export function input(
   horn: () => void,
 ) {
   const keys = new Set<string>()
+  const fingers = new Map<number, string>()
+  for (const [id, code] of Object.entries({
+    left: 'KeyA',
+    right: 'KeyD',
+    gas: 'KeyW',
+    reverse: 'KeyS',
+    attack: 'KeyX',
+    guard: 'KeyC',
+  })) {
+    const el = document.getElementById(id)
+    if (!el) continue
+    el.onpointerdown = (e) => {
+      if (!active()) return
+      e.preventDefault()
+      el.setPointerCapture(e.pointerId)
+      fingers.set(e.pointerId, code)
+      el.classList.add('held')
+    }
+    el.onlostpointercapture = el.onpointercancel = (e) => {
+      fingers.delete(e.pointerId)
+      el.classList.remove('held')
+    }
+  }
   const pad = $('pad'),
     nub = pad.firstElementChild as HTMLElement,
     canvas = $('game')
@@ -23,6 +46,8 @@ export function input(
   function release() {
     player.c.braking = false
     keys.clear()
+    fingers.clear()
+    document.querySelectorAll('.held').forEach((el) => el.classList.remove('held'))
     dx = dy = 0
     stick = look = -1
     nub.style.transform = ''
@@ -109,7 +134,9 @@ export function input(
   }
   $('pause').onclick = menu
   function read() {
-    const on = (a: string, b: string) => +(keys.has(a) || keys.has(b))
+    const touch = new Set(fingers.values())
+    const down = (a: string) => keys.has(a) || touch.has(a)
+    const on = (a: string, b: string) => +(down(a) || down(b))
     const up = clamp(
       on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (Math.abs(dy) < 0.18 ? 0 : dy),
       -1,
@@ -120,7 +147,14 @@ export function input(
       -1,
       1,
     )
-    return { up, side, fast: !!on('ShiftLeft', 'ShiftRight'), jump: keys.has('Space') }
+    return {
+      up,
+      side,
+      fire: down('KeyX'),
+      guard: down('KeyC'),
+      fast: !!on('ShiftLeft', 'ShiftRight'),
+      jump: keys.has('Space'),
+    }
   }
   return { read, release }
 }

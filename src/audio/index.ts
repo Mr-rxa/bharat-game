@@ -70,7 +70,7 @@ export function sound(settings: Settings) {
     if (!ac) return
     const t = ac.currentTime
     rev.gain.setTargetAtTime(kind < 0 ? 0 : 0.105, t, 0.07)
-    engine.frequency.setTargetAtTime([77, 56, 36][kind] + Math.abs(speed) * 4 || 48, t, 0.07)
+    engine.frequency.setTargetAtTime([77, 56, 36, 44, 31][kind] + Math.abs(speed) * 4 || 48, t, 0.07)
     water.gain.setTargetAtTime(0.19 * rain, t, 0.09)
     people.gain.setTargetAtTime(0.04 + near * 0.012, t, 0.14)
     if (heat && t > lastSiren) {
@@ -116,6 +116,13 @@ export function sound(settings: Settings) {
     },
     pause() {
       if (ac) void ac.suspend()
+    },
+    strike(gun: boolean, contact: boolean) {
+      note(gun ? 790 : 177, gun ? 0.105 : 0.14, 0.23, gun ? 'square' : 'triangle', 0, 60)
+      if (contact) {
+        note(117, 0.17, 0.34, 'sawtooth', 0.018, 26)
+        note(198, 0.075, 0.12, 'square', 0.023, 46)
+      }
     },
     hit() {
       note(95, 0.35, 0.22, 'sawtooth', 0, 28)

@@ -6,12 +6,13 @@ import { physics } from '../core/sim'
 import { fleet } from '../vehicles/fleet'
 import { drive, crash } from '../vehicles/drive'
 export async function controller(scene: T.Scene, walls: Wall[], city = false) {
-  const player = rider()
+  const player = rider(city)
   scene.add(player.root)
   const sim = await physics(walls, city),
-    { rides, nearest } = fleet(scene)
+    { rides, nearest } = fleet(scene, city)
   const c = {
     braking: false,
+    turbo: false,
     first: false,
     yaw: Math.PI / 2,
     pitch: 0.206,
@@ -51,7 +52,9 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
       const i = preferred ?? nearest(pos)
       if (i < 0) return false
       c.mounted = i
-      sim.hull.setShape(new RAPIER.Capsule(0.9 - [0.49, 0.78, 0.89][i], [0.49, 0.78, 0.89][i]))
+      sim.hull.setShape(
+        new RAPIER.Capsule(0.9 - [0.49, 0.78, 0.89, 0.88, 0.89][i], [0.49, 0.78, 0.89, 0.88, 0.89][i]),
+      )
       warp(rides[i].p, rides[i].state.heading)
     }
     return true
@@ -74,7 +77,7 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
         side,
         jump,
         rain,
-        c.level,
+        c.level + (c.turbo ? 6 : 0),
         (!city && edge > 7.55 ? 0.053 : 0) +
           Math.sin(pos.x * 3 + pos.z * 3) * Math.min(0.028, 0.002 * Math.abs(m.speed)),
       )
@@ -105,9 +108,7 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
     }
     for (const other of rides) {
       if (other === v) continue
-      const r =
-        (other.state.kind === 'scooter' ? 0.43 : 0.96) +
-        (v?.state.kind === 'suv' ? 1.46 : v ? 0.88 : 0.38)
+      const r = (other.state.kind === 'scooter' ? 0.43 : 0.96) + (c.mounted >= 2 ? 1.46 : v ? 0.88 : 0.38)
       const gap = dist(pos, other.p)
       if (gap < r && gap > 0.001) {
         const q = offset(other.p, Math.atan2(pos.x - other.p.x, pos.z - other.p.z), r + 0.01)
@@ -131,12 +132,12 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
   let boom = 5
   function follow(camera: T.PerspectiveCamera, dt: number) {
     const v = ride(),
-      wanted = (v ? 7.4 : 4.67) * (camera.aspect < 0.8 ? 1.39 : 1)
+      wanted = (v ? 7.4 : 4.67) * (camera.aspect < 0.8 ? (city ? 1.66 : 1.39) : 1)
     if (c.first) {
       const a = c.pitch - 0.17
       camera.position.set(
         pos.x - (c.mounted === 0 ? 0.31 : 0) * Math.sin(c.heading),
-        pos.y + (v ? [1.67, 1.44, 1.51][c.mounted] : 1.65),
+        pos.y + (v ? [1.67, 1.44, 1.51, 1.28, 1.62][c.mounted] : 1.65),
         pos.z - (c.mounted === 0 ? 0.31 : 0) * Math.cos(c.heading),
       )
       camera.lookAt(pos.x + Math.sin(c.yaw), camera.position.y - Math.tan(a), pos.z + Math.cos(c.yaw))
@@ -145,7 +146,7 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
       return
     }
     const clear = cast(pos, c.yaw + Math.PI, wanted, walls, 0.35)
-    boom = Math.min(clear, boom + dt * 8)
+    boom = Math.min(clear, boom + dt * (city ? 24 : 8))
     const y = pos.y + (v ? 1.53 : 1.31)
     camera.position.set(
       pos.x - boom * Math.sin(c.yaw),
@@ -157,6 +158,6 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false) {
     if (v) v.mesh.visible = boom > 1.65
     for (const o of rides) if (o !== v) o.mesh.visible = dist(o.p, camera.position) > 1.65
   }
-  return { pos, c, move, rides, nearest, follow, interact, warp, ride }
+  return { actor: player, pos, c, move, rides, nearest, follow, interact, warp, ride }
 }
 export type Player = Awaited<ReturnType<typeof controller>>

@@ -19,4 +19,17 @@ The [map database](src/delhi/streets.json) is derived from © [OpenStreetMap con
 
 The projection centres on 28.63286 N, 77.21949 E. Local x is metres east at 97,700 metres per degree. Local z is metres south at 110,800 metres per degree. The converter clips an XML extract to the district, rounds the geometry, approximates lane widths and missing heights, clears road corridors and retains exterior building outlines. It discards contributor details. To update the map, obtain OSM API 0.6 XML for 77.204,28.621,77.229,28.645 in west, south, east, north order. With Python 3 and Shapely 2 installed, run `python scripts/delhi.py extract.osm`. The original extract changes over time.
 
-Original title artwork was created with OpenAI image generation for this project. Four short instrumental and comedy cues were generated with OpenAI Sound, split and encoded with FFmpeg. Lines are performed through the browser speech API. There are no imported movie, viral video or commercial game recordings. Optional user-selected sound files stay in local browser storage.
+Original title artwork was created with OpenAI image generation for this project. Four short instrumental and comedy cues were generated with OpenAI Sound, split and encoded with FFmpeg. The current voice clips are credited below. There are no imported movie, viral video or commercial game recordings. Optional user-selected sound files stay in local browser storage.
+
+## Recorded Hindi reactions
+
+The mobile action update uses excerpts of [Do Sakhiyan by Premchand, read in Hindi by Sonali Ekka for LibriVox](https://librivox.org/do-sakhiyan-by-premchand/). The source is the [Internet Archive recording](https://archive.org/details/dosakhiyan_2512_librivox). LibriVox identifies its recordings as public domain in the US. The original voice has been trimmed, loudness-normalized and re-encoded. The reader is credited for the source reading and has no affiliation with the game. These clips replace synthetic speech. No voice cloning was used.
+
+| Event | Source part | Start in seconds | Duration in seconds | File |
+| --- | --- | --- | --- | --- |
+| Crash | 9 | 48.55 | 1.84 | roast.mp3 |
+| Victory | 1 | 97.96 | 3.15 | fearless.mp3 |
+| Defeat | 9 | 164.57 | 2.07 | regret.mp3 |
+| Pursuit | 1 | 312.10 | 2.98 | danger.mp3 |
+| Match start | 9 | 389.35 | 1.33 | go.mp3 |
+| Alternate mishap | 9 | 249.68 | 1.37 | trouble.mp3 |

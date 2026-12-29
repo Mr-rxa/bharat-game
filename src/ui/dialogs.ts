@@ -74,7 +74,7 @@ export function dialogs(
     option('reactions', h('Meme reactions', 'मीम संवाद'), [
       h('Off', 'बंद'),
       h('Clean', 'साफ़'),
-      h('18+ Explicit', '18+ गाली'),
+      h('18+ Custom', '18+ अपनी आवाज़'),
     ])
     const music = button('', () => {
       prefs.music = !prefs.music
@@ -91,8 +91,8 @@ export function dialogs(
       'BHARAT',
       h('How to play', 'कैसे खेलें'),
       h(
-        'Delhi Streets • Press M or tap the map to set a waypoint. J opens jobs. V changes the camera. Pause for rides, upgrades and 18+ sound settings. In Monsoon Circle, follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
-        'दिल्ली • M से नक्शा, J से काम और V से कैमरा बदलें। पॉज़ में गाड़ी, सुधार और 18+ आवाज़ें चुनें। मानसून सर्कल में सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। खेल रोककर गाड़ी बदलें या सुधार खरीदें। बताई गई गाड़ी से आख़िरी पड़ाव पर पहुँचकर ₹१०० और पाएँ।',
+        'Delhi Streets • Press M or tap the map to set a waypoint. J opens Events. V changes the camera. F starts a fight. X attacks, C blocks and Q switches weapons. Use N for nitro. On mobile steer left and right, hold the gold pedal for gas and the other pedal for reverse. Pause for rides, upgrades and 18+ sound settings. In Monsoon Circle, follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
+        'दिल्ली • M से नक्शा, J से इवेंट, V से कैमरा, F से लड़ाई। X वार, C रोकें, Q हथियार, N नाइट्रो। पॉज़ में गाड़ी, सुधार और 18+ आवाज़ें चुनें। मानसून सर्कल में सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। खेल रोककर गाड़ी बदलें या सुधार खरीदें। बताई गई गाड़ी से आख़िरी पड़ाव पर पहुँचकर ₹१०० और पाएँ।',
       ) +
         '</p><p>' +
         h(
