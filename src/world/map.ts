@@ -66,7 +66,7 @@ export function storefront(){
  }
  rect(197,300,118,212,'#24313c');rect(206,310,97,139,'#694d42')
  rect(0,216,512,77,red);rect(0,221,512,2,'#ffc265');rect(0,285,512,2,'#ffc265')
- c.textAlign='center';c.fillStyle='#fff2c6';c.font='bold 46px sans-serif';c.fillText(shops[i],256,272,485)
+ c.textAlign='center';c.fillStyle='#fff2c6';c.font='bold 46px sans-serif';c.font='bold 32px sans-serif';for(const side of [132,380])c.fillText(shops[i].split('   ')[0],side,267,184)
  c.restore()
  }
  })

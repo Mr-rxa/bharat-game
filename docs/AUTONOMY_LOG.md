@@ -25,3 +25,15 @@ Inspected the mounted scooter view.
 5. The rider obscured immediate obstacles. Raised the follow boom and lowered the aim slightly.
 
 Vehicle speeds, steering, slip, rebound, wear and suspension are arcade simulations. The player switches the size of the Rapier contact hull when boarding. It approximates the long vehicle bodies. Remote push dry run could not read a GitHub username. Continue with the local clone and prepare a portable history.
+
+## M3 · Street activity
+
+Reviewed the populated view and signal logic.
+
+1. Signal bulbs were buried. Shifted them to the front of the housing.
+2. Scooter hid behind the character. Offset it for a clear boarding cue.
+3. Distant traffic looked detached. Broadened pooled contact shadows.
+4. Pedestrians crowded one radius. Split the two sidewalk tracks.
+5. Columns obscured wide names. Repeated short shop lettering between them.
+
+48 traffic agents use continuous left-side loops on the two rings. Spokes are open shortcuts for the player. Timed phases alternate ring priority, queues hold behind the stop line, and cars ease around persistent obstructions. Added a 90-second simulation regression for a blocked lane. The 74 walkers jump and sidestep. They are nonviolent scenery.

@@ -10,7 +10,7 @@ export function fleet(scene:T.Scene){
  group.position.set(x,0,z);group.rotation.y=angle;scene.add(group)
  return {group,mesh,state:motor(kind,angle),p:group.position}
  }
- const rides=[park('scooter',2.72,55.43,1.98),park('auto',11.6,55.65,1.79),park('suv',-8.84,55.08,1.4)]
+ const rides=[park('scooter',2.46,56.83,1.98),park('auto',11.6,55.65,1.79),park('suv',-8.84,55.08,1.4)]
  function nearest(p:Point){let best=3.85,index=-1;rides.forEach((v,i)=>{const d=dist(v.p,p);if(d<best){best=d;index=i}});return index}
  return {rides,nearest}
 }

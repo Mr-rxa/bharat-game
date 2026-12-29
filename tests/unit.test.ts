@@ -13,3 +13,26 @@ it('caps speed and increases slip on wet roads',()=>{
  expect(b.speed).toBe(25);expect(delta(b.heading,b.travel)).toBeGreaterThan(delta(a.heading,a.travel))
  expect(crash(a,12)).toBeTruthy();expect(a.speed).toBeLessThan(0);expect(a.wear).toBeGreaterThan(0)
 })
+import {simulate,fleetAI,green} from '../src/traffic/lanes'
+it('left lane cars brake for a blocked lane then pass it',()=>{
+ const car=fleetAI().find(v=>v.dir===1)!
+ expect(car.radius).toBeLessThan(car.r)
+ const a=car.a+.2
+ const block={x:Math.sin(a)*car.radius,z:Math.cos(a)*car.radius}
+ let low=10,side=0
+ for(let i=0;i<600;i++){simulate([car],i/60,[block]);low=Math.min(low,car.speed);side=Math.max(side,car.bypass)}
+ expect(low).toBeLessThan(1);expect(side).toBeGreaterThan(2.5);expect(car.distance).toBeGreaterThan(20)
+})
+it('holds before red, releases on green',()=>{
+ const v=fleetAI().find(c=>c.dir===1)!;v.a=-.28-20/v.radius
+ expect(green(10,0)).toBe(false)
+ for(let i=0;i<220;i++)simulate([v],10+i/60,[])
+ expect(v.distance).toBeLessThan(7.1);expect(v.speed).toBe(0)
+ for(let i=0;i<180;i++)simulate([v],14+i/60,[])
+ expect(v.distance).toBeGreaterThan(9)
+})
+it('keeps traffic moving over repeated red phases and wraparound',()=>{
+ const cars=fleetAI();let worst=0
+ for(let i=0;i<5400;i++){simulate(cars,i/60,[{x:0,z:52.57}]);for(const v of cars)worst=Math.max(worst,v.stop)}
+ expect(worst).toBeLessThan(20);expect(Math.min(...cars.map(c=>c.distance))).toBeGreaterThan(100)
+})
