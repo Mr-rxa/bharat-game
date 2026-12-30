@@ -1,3 +1,4 @@
+import { kinds, type Moment, type reactions } from '../audio/reactions'
 import { $ } from './hud'
 import { Settings, key, write } from '../save'
 import { Progress, upgrade, story, rideNames, preference } from '../missions/story'
@@ -10,6 +11,7 @@ export function dialogs(
   save: () => boolean,
   apply: () => void,
   home: () => void,
+  fx?: ReturnType<typeof reactions>,
 ) {
   const h = (en: string, hi: string) => (prefs.lang ? hi : en)
   const overlay = $('overlay')
@@ -34,6 +36,86 @@ export function dialogs(
     if (primary) b.className = 'primary'
     box().append(b)
     return b
+  }
+  function voicePanel(back: () => void) {
+    fx?.stop()
+    const on = prefs.reactions === 2
+    open(
+      'RAUNAK   /   18+',
+      h('Meme audio', 'मीम आवाज़ें'),
+      h(
+        'Original Hindi roasts in a synthetic voice. Contains swearing. Off every time the game opens.',
+        'कृत्रिम आवाज़ में हिंदी रोस्ट और गालियाँ। हर बार गेम खोलने पर बंद।',
+      ),
+    )
+    const saveVoice = () => {
+      write(key + '.prefs', prefs)
+      fx?.volume()
+      apply()
+    }
+    if (!on) {
+      button(h('I’m 18 or older · Enable', 'मैं 18 वर्ष या अधिक का हूँ · चालू करें'), () => {
+        prefs.reactions = 2
+        prefs.voiceMuted = false
+        saveVoice()
+        voicePanel(back)
+      }).id = 'confirmAdult'
+      button(h('Keep off', 'बंद रखें'), back, true).id = 'declineAdult'
+      return
+    }
+    button(h('Turn off', 'बंद करें'), () => {
+      prefs.reactions = 0
+      saveVoice()
+      back()
+    }).id = 'disableAdult'
+    button(prefs.voiceMuted ? h('Unmute voice', 'आवाज़ खोलें') : h('Mute voice', 'आवाज़ बंद करें'), () => {
+      prefs.voiceMuted = !prefs.voiceMuted
+      saveVoice()
+      voicePanel(back)
+    }).id = 'muteVoice'
+    const label = document.createElement('label')
+    const range = document.createElement('input')
+    label.textContent = h('Voice volume', 'संवाद की आवाज़')
+    range.id = 'voiceVolume'
+    range.type = 'range'
+    range.value = String(prefs.voiceVolume)
+    range.oninput = () => {
+      prefs.voiceVolume = +range.value
+      saveVoice()
+    }
+    label.append(range)
+    box().append(label)
+    button(
+      h('Back', 'वापस'),
+      () => {
+        fx?.stop()
+        back()
+      },
+      true,
+    )
+    if (!fx) return
+    const status = document.createElement('p')
+    status.id = 'clipstatus'
+    status.setAttribute('role', 'status')
+    status.textContent = h('Preview one line every 5 seconds.', 'हर 5 सेकंड में एक संवाद सुनें।')
+    box().append(status)
+    const grid = document.createElement('div')
+    grid.className = 'previews'
+    for (const key of Object.keys(kinds) as Moment[]) {
+      const el = document.createElement('button')
+      el.textContent = '▶ ' + kinds[key][prefs.lang]
+      el.onclick = async () => {
+        if (!fx.enabled()) {
+          status.textContent = h('Check master and voice volume', 'आवाज़ जाँचें')
+          return
+        }
+        status.textContent = (await fx.play(key, true))
+          ? kinds[key][prefs.lang]
+          : h('Wait 5 seconds between lines', '5 सेकंड रुकें')
+      }
+      grid.append(el)
+    }
+    box().append(grid)
   }
   function settings(back: () => void) {
     open('BHARAT', h('Settings', 'सेटिंग्स'), '')
@@ -63,6 +145,7 @@ export function dialogs(
       h('Low', 'कम'),
       h('Balanced', 'संतुलित'),
       h('High', 'उच्च'),
+      h('Auto · 30 FPS', 'स्वचालित · 30 FPS'),
     ])
     option('controls', h('Controls', 'नियंत्रण'), [
       h('Auto', 'स्वचालित'),
@@ -71,11 +154,18 @@ export function dialogs(
     ])
     option('sensitivity', h('Camera speed', 'कैमरा गति'))
     option('volume', h('Volume', 'आवाज़'))
-    option('reactions', h('Meme reactions', 'मीम संवाद'), [
-      h('Off', 'बंद'),
-      h('Clean', 'साफ़'),
-      h('18+ Strong language', '18+ गालियाँ'),
-    ])
+    button(h('FPS overlay', 'एफ़पीएस') + ' · ' + (prefs.fps ? h('On', 'चालू') : h('Off', 'बंद')), () => {
+      prefs.fps = !prefs.fps
+      write(key + '.prefs', prefs)
+      apply()
+      settings(back)
+    }).id = 'toggleFPS'
+    button(
+      h('Meme audio · 18+', 'मीम आवाज़ें · 18+') +
+        ' · ' +
+        (prefs.reactions === 2 ? h('On', 'चालू') : h('Off', 'बंद')),
+      () => voicePanel(() => settings(back)),
+    ).id = 'voiceSettings'
     const music = button('', () => {
       prefs.music = !prefs.music
       write(key + '.prefs', prefs)
@@ -91,7 +181,7 @@ export function dialogs(
       'BHARAT',
       h('How to play', 'कैसे खेलें'),
       h(
-        'Delhi Streets • Press M or tap the map to set a waypoint. J opens Events. V changes the camera. F readies or holsters weapons. X attacks, C blocks and Q or 1–5 switches weapons. In free roam, hitting someone makes them retaliate and alerts police. On foot, use E beside slow traffic to stop a driver. Beat the driver, then use E again to take the vehicle. For three rounds of combat, select Arena in Events. Use N for nitro and G for the garage. Speeding above 70 km/h for two seconds costs up to ₹75. Wrong-way driving costs up to ₹100 and crossing a red light costs up to ₹150. Ring duel is exempt. On mobile steer left and right, hold the gold pedal for gas and the other pedal for reverse. Pause for rides, upgrades and 18+ sound settings. In Monsoon Circle, follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
+        'Delhi Streets • Press M or tap the map to set a waypoint. J opens Events. V changes the camera. Play as Raunak Verma, a Delhi roast YouTuber. Stand still on foot and tap Vlog or B to pose. F readies or holsters weapons. X attacks, C blocks and Q or 1–5 switches weapons. In free roam, hitting someone makes them retaliate and alerts police. On foot, use E beside slow traffic to stop a driver. Beat the driver, then use E again to take the vehicle. For three rounds of combat, select Arena in Events. Use N for nitro and G for the garage. Speeding above 70 km/h for two seconds costs up to ₹75. Wrong-way driving costs up to ₹100 and crossing a red light costs up to ₹150. Ring duel is exempt. On mobile steer left and right, hold the gold pedal for gas and the other pedal for reverse. Pause for rides, upgrades and 18+ sound settings. In Monsoon Circle, follow the gold marker. Cyan dots are parked rides. Stop near one to board or exit. Deliveries save automatically. Pause to switch rides or buy upgrades. Finish in the listed vehicle for a ₹100 tip.',
         'दिल्ली • M से नक्शा, J से इवेंट, V से कैमरा, F से हथियार निकालें या रखें। X वार, C रोकें, Q या 1–5 हथियार बदलें। किसी को मारने पर ही वह पलटवार करता है और पुलिस आती है। पैदल रहते हुए E से धीमी गाड़ी रोकें। चालक को हराकर E से गाड़ी लें। तीन दौर की लड़ाई के लिए इवेंट में अखाड़ा चुनें। N नाइट्रो, G गैराज। दो सेकंड तक 70 किमी/घं से तेज़ चलने पर ₹75 गलत दिशा में ₹100 और लाल बत्ती तोड़ने पर ₹150 तक जुर्माना। सर्कल रेस में छूट। पॉज़ में गाड़ी, सुधार और 18+ आवाज़ें चुनें। मानसून सर्कल में सुनहरे निशान तक जाएँ। नीले बिंदु खड़ी गाड़ियाँ हैं। गाड़ी के पास रुककर बैठें या उतरें। हर पड़ाव पर खेल सेव होता है। खेल रोककर गाड़ी बदलें या सुधार खरीदें। बताई गई गाड़ी से आख़िरी पड़ाव पर पहुँचकर ₹१०० और पाएँ।',
       ) +
         '</p><p>' +
@@ -202,5 +292,5 @@ export function dialogs(
       true,
     )
   }
-  return { settings, help, paused, milestone }
+  return { voicePanel, settings, help, paused, milestone }
 }

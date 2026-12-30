@@ -1,8 +1,8 @@
 # Credits
 
-BHARAT · Monsoon Circle is a fictional courier story set in a stylized district inspired by Connaught Place. The game uses original character and shop names.
+BHARAT includes Delhi Streets and the fictional courier story Monsoon Circle. Raunak Verma is an original fictional Delhi roast YouTuber. His model and voice are synthetic.
 
-All illustration paths, the title lettering, procedural street and shop textures, geometry, lighting, synthesized sound effects and music sequence were created for this project. The original Monsoon Circle illustrations and music are procedural. Labels use the browser’s local font fallback, including its Devanagari support.
+Original game art, geometry, dialogue, animation, Web Audio effects and music were made for this project. No separate public reuse licence is granted here for original work. External assets retain their licences below. The original Monsoon Circle illustrations and music are procedural. Labels use the browser’s local font fallback, including its Devanagari support.
 
 ## Software
 
@@ -19,36 +19,30 @@ The [road and footprint database](src/delhi/streets.json) and [places database](
 
 The projection centres on 28.63286 N, 77.21949 E. Local x is metres east at 97,700 metres per degree. Local z is metres south at 110,800 metres per degree. The converter clips an XML extract to the district, rounds the geometry, approximates lane widths and missing heights, clears road corridors and retains exterior building outlines. It discards contributor details. To update the map, obtain OSM API 0.6 XML for 77.204,28.621,77.229,28.645 in west, south, east, north order. With Python 3 and Shapely 2 installed, run `python scripts/delhi.py extract.osm`. The original extract changes over time.
 
-Original title artwork was created with OpenAI image generation for this project. Four short instrumental and comedy cues were generated with OpenAI Sound, split and encoded with FFmpeg. The current voice clips are credited below. There are no imported movie, viral video or commercial game recordings. Optional user-selected sound files stay in local browser storage.
+Mapped shop names, Metro entrances and the flagpole use the same ODbL sources. Their architectural details, signs, shutters and lit windows are approximations. The title and shop art depict fictional scenes.
 
-## Recorded Hindi reactions
+## Poly Haven assets
 
-The mobile action update uses excerpts of [Do Sakhiyan by Premchand, read in Hindi by Sonali Ekka for LibriVox](https://librivox.org/do-sakhiyan-by-premchand/). The source is the [Internet Archive recording](https://archive.org/details/dosakhiyan_2512_librivox). LibriVox identifies its recordings as public domain in the US. The original voice has been trimmed, loudness-normalized and re-encoded. The reader is credited for the source reading and has no affiliation with the game. These clips replace synthetic speech. No voice cloning was used.
+All of the following source assets are [CC0 1.0](https://polyhaven.com/license). Reduced derivatives are packaged locally. Paths below are relative to `src/`.
 
-| Event | Source part | Start in seconds | Duration in seconds | File |
-| --- | --- | --- | --- | --- |
-| Crash | 9 | 48.55 | 1.84 | roast.mp3 |
-| Victory | 1 | 97.96 | 3.15 | fearless.mp3 |
-| Defeat | 9 | 164.57 | 2.07 | regret.mp3 |
-| Pursuit | 1 | 312.10 | 2.98 | danger.mp3 |
-| Match start | 9 | 389.35 | 1.33 | go.mp3 |
-| Alternate mishap | 9 | 249.68 | 1.37 | trouble.mp3 |
+| Source | Files and adaptations |
+| --- | --- |
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | `weather/asphalt.webp` diffuse and `weather/road-pbr.webp` with normal XY and roughness packed in RGB |
+| [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | `weather/sky.webp` daytime panorama and reflections |
+| [Grasslands Sunset](https://polyhaven.com/a/grasslands_sunset) | `weather/dusk.webp`, log-encoded upper hemisphere from the 2K HDRI. The skies are illustrative. |
+| [Grass Path 2](https://polyhaven.com/a/grass_path_2) | `delhi/grass_path_2.webp` ground colour |
+| [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02) | `delhi/concrete_pavers_02.webp` sidewalk colour |
+| [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) | `delhi/plastered_wall_02.webp` façade texture |
+| [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) | `delhi/furniture.json` bench mesh and `delhi/bench.webp` |
+| [Plastic Monobloc Chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | `delhi/furniture.json` chair mesh and `delhi/chair.webp` |
+| [Planter Box 01](https://polyhaven.com/a/planter_box_01) | `delhi/furniture.json` planter mesh and `delhi/planter.webp` |
 
-## 18+ English event reactions
+The three glTF meshes were simplified with [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT), quantized and paired with 256-pixel diffuse maps. [ImageMagick](https://imagemagick.org/license/) was used for image conversion. These preparation tools are not shipped. WebP reduces transfer size. Textures decode to conventional GPU textures at runtime.
 
-The default 18+ mode includes the following existing voice recordings, both marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) by their uploaders. Files were trimmed, normalized and re-encoded for the game. The creators are credited for the recordings and do not endorse the project.
+## Original visuals and audio
 
-- Crash, `src/audio/shock.mp3` — [Oh Shit Silly by BlockFrog](https://freesound.org/people/BlockFrog/sounds/724976/), first 2.36 seconds.
-- Loss, `src/audio/disbelief.mp3` — [saying wtf by Magic-Cap](https://freesound.org/people/Magic-Cap/sounds/412869/), from 3.55 to 5.20 seconds.
-
-## Delhi graphics update
-
-- [Asphalt 02](https://polyhaven.com/a/asphalt_02) and [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) are [Poly Haven CC0 assets](https://polyhaven.com/license). The game uses a reduced greyscale diffuse map for road detail and the upper hemisphere of the panorama for clouds and vehicle reflections. Both are local WebP files.
-- The eight fictional shopfronts and neem canopy were created with OpenAI image generation and encoded as WebP for the game. The panorama comes from a different location. The storefronts and foliage do not document specific premises or trees.
-- The vehicle shells, trim, lamps, dashboard, instruments and articulated pedestrian geometry were built in code for BHARAT.
-
-## Street details and event sounds
-
-- [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2) and [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) come from Poly Haven under [CC0](https://polyhaven.com/license). The game ships reduced WebP versions for sidewalks, park surfaces and façades.
-- Building names and heights, business names, numbered Metro entrances and flagpole location come from the OpenStreetMap extract credited above. Map labels may be outdated. Signage, shutters, upper floors, railings and Metro entrance structures are drawn or modelled for the game. Some shop windows reuse portions of the earlier fictional shopfronts.
-- The [Delivery Kalesh](https://deliverykalesh.in/) dialogue panel inspired the event-specific clip slots. No audio was taken from the site. The new slots reuse the credited recordings or play a local user recording.
+- `src/delhi/cover.webp`, `facades.webp` and `neem.webp` are title artwork, fictional shopfronts and canopy imagery created for BHARAT with OpenAI image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). No independent stock licence is claimed.
+- Vehicles, cockpit instruments, people including Raunak, clothing, phone, props other than the furniture above, road markings, signs, procedural graphics and animations are original project work implemented in code. The interface uses system fonts.
+- [The 24 original lines](src/audio/lines.json) include Devanagari and romanized captions. The three lines per event in JSON order map to `src/audio/raunak/{near,crash,bump,chase,fall,idle,pass,fail}{0,1,2}.mp3`. These are new synthetic game audio. No sample of a performer, cloned voice, video audio or external sound recording is used. The older voice files have been removed from the game. The event selector was inspired by [Delivery Kalesh](https://deliverykalesh.in/).
+- [Voice generation script](scripts/voice.py) uses [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 1.52.0 (GPL-3.0-or-later) with the Hindi `hi+m3` formant voice and [FFmpeg](https://ffmpeg.org/legal.html) (LGPL or GPL, depending on build) for normalization and encoding. The executables and voice data are build tools only. To regenerate, install both and run `python scripts/voice.py`.
+- [Web Audio synthesis](src/audio/index.ts) generates engines, impact sounds, ambience, horns and music locally. No sound library is required.

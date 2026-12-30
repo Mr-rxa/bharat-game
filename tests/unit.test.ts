@@ -200,7 +200,7 @@ it('allows brief acceleration, charges once for sustained speeding, and respects
 it('migrates old vehicle saves and validates damage independently per vehicle', () => {
   expect(decodeCity('{"ride":4}').wear).toEqual([0, 0, 0, 0, 0, 0])
   expect(decodeCity('{"wear":[18.2,45,-2,110,null,12],"ride":5}').wear).toEqual([18.2, 45, 0, 100, 0, 12])
-  expect(prefs().reactions).toBe(2)
+  expect(prefs().reactions).toBe(0)
 })
 
 it('distinguishes a one-way road from its reverse and debounces a wrong-way ticket', () => {
@@ -231,4 +231,56 @@ it('keeps the curved saloon, mirrors, tyres and exhaust within its collision foo
     expect(bounds.min.y).toBeCloseTo(0, 2)
     expect(car.children.filter((c) => c.name === 'wheel')).toHaveLength(lite ? 0 : 4)
   }
+})
+
+import { governor } from '../src/core/performance'
+import { kinds, rotation, moments, type Moment } from '../src/audio/reactions'
+import lines from '../src/audio/lines.json'
+it('rotates each event independently while sharing a five second lockout', () => {
+  const r = rotation(() => 0)
+  const events = Object.keys(kinds) as Moment[]
+  expect(events).toHaveLength(8)
+  let t = 0
+  for (let i = 0; i < 4; i++)
+    for (const key of events) {
+      expect(new Set(lines[key].map((l) => l[0])).size).toBeGreaterThanOrEqual(3)
+      const index = r.choose(key, t)!
+      expect(index).toBe(i % 3)
+      r.started(key, index, t)
+      expect(r.choose('crash', t + 4999)).toBeUndefined()
+      t += 5000
+    }
+})
+it('detects separation after a near miss, filters collisions and debounces people and police', () => {
+  const sample = moments(),
+    p = { x: 0, z: 0 },
+    self = box(p, 0, 'sedan'),
+    other = box({ x: 2.6, z: 0 }, 0, 'sedan')
+  const close = () => sample(self, 0, true, 11, 0, 0, [other], [])
+  for (let i = 0; i < 5; i++) expect(close()).toBeUndefined()
+  expect(sample(self, 0, true, 11, 0, 0, [], [])).toBe('near')
+  for (let i = 0; i < 5; i++) close()
+  expect(sample(self, 0, true, 11, 4, 0, [], [])).toBe('crash')
+  expect(sample(self, 0, true, 11, 0, 0, [], [])).toBeUndefined()
+  const bump = () => sample(self, 0, true, 3, 0, 0, [], [p])
+  expect(bump()).toBe('bump')
+  expect(bump()).toBeUndefined()
+  const foot = (y = 0, heat = 0) => sample(self, y, false, 0, 0, heat, [], [])
+  expect(foot(0, 1)).toBe('chase')
+  expect(foot(0, 2)).toBeUndefined()
+  foot(1)
+  expect(foot()).toBe('fall')
+  expect(Array.from({ length: 1450 }, () => foot()).filter(Boolean)).toEqual(['idle'])
+})
+it('drops resolution on sustained load and restores it slowly up to the phone ceiling', () => {
+  const g = governor(2)
+  for (const n of [23, 32, 22]) expect(g.sample(n)).toBe(false)
+  expect(g.sample(21)).toBe(true)
+  expect(g.level).toBe(1)
+  for (let i = 0; i < 8; i++) g.sample(16)
+  expect(g.level).toBe(0)
+  for (let i = 0; i < 7; i++) g.sample(50)
+  expect(g.level).toBe(0)
+  for (let i = 0; i < 24; i++) g.sample(55)
+  expect(g.level).toBe(2)
 })

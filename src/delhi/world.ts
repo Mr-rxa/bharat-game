@@ -1,3 +1,4 @@
+import { furniture } from './furniture'
 import { architecture, elevations, landmarks } from './architecture'
 import { clearRoad, verge, poles } from './roads'
 import * as T from 'three'
@@ -53,7 +54,13 @@ export function terrain(c: CanvasRenderingContext2D, radar = false) {
   }
 }
 
-export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, stone: T.Texture) {
+export function buildCity(
+  scene: T.Scene,
+  shops: T.Texture,
+  leafMap: T.Texture,
+  stone: T.Texture,
+  props: T.Texture[],
+) {
   const atlas = elevations(shops, stone)
   const local = architecture(scene)
   const fixtures: Wall[] = []
@@ -71,7 +78,9 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
     rand = rng(1729)
   const ground = new T.Mesh(
     new T.PlaneGeometry(2048, 2048).rotateX(-Math.PI / 2),
-    new T.MeshLambertMaterial({
+    new T.MeshStandardMaterial({
+      roughness: 0.84,
+      metalness: 0,
       map: paint(4096, 4096, (c) => {
         c.translate(2048, 2048)
         c.scale(2, 2)
@@ -144,7 +153,10 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
   const tones = ['#fff9e8', '#cf9782', '#e0d3b0', '#aec2bd', '#e8a675', '#a7a4ae', '#fff6e9']
   for (const [id, [levels, ...pts]] of map.blocks.entries()) {
     const cp = Math.hypot(pts[0] - 19, pts[1] - 9) < 356
-    const color = new T.Color(cp ? '#fffcf3' : tones[Math.floor(rand() * tones.length)])
+    const cpStone = ['#fffdf4', '#fff2db', '#f6eddc', '#f2ede3', '#fff9ea']
+    const color = new T.Color(
+      cp ? cpStone[id % cpStone.length] : tones[Math.floor(rand() * tones.length)],
+    )
     const height = local.height(id) || Math.max(8.42, levels * 3.55 + 1.38)
     for (let j = 0; j < pts.length; j += 2) {
       const end = (j + 2) % pts.length,
@@ -163,7 +175,7 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
       const key = Math.floor(mx / 125) + ',' + Math.floor(mz / 125)
       if (!sectors.has(key)) sectors.set(key, { v: [], uv: [], colors: [] })
       const sector = sectors.get(key)!
-      const count = Math.max(1, Math.round(len / 8.5))
+      const count = Math.max(1, Math.round(len / (cp ? 8.5 : 6.8 + (id % 5) * 0.67)))
       placeLong(cornice, mx, height, mz, a, len + 0.12)
       if (cp && len > 3) placeLong(arch, mx + nx * 1.26, 0, mz + nz * 1.26, a, len + 0.18)
       for (let k = 0; k < count; k++) {
@@ -175,7 +187,15 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
         for (let row = 0; row < rows; row++) {
           const low = row === 0 ? 0 : 4.38 + ((height - 4.38) * (row - 1)) / (rows - 1),
             high = 4.38 + ((height - 4.38) * row) / (rows - 1)
-          const cell = row === 0 ? shop : levels >= 6 ? 12 + (id % 4) : 8 + ((id + Math.floor(k / 4)) % 4)
+          const glass = !cp && (levels >= 6 || id % 5 === 2)
+          const cell =
+            row === 0
+              ? shop
+              : glass
+                ? 12 + ((id + (row === 1 && id % 2 ? 1 : 0)) % 4)
+                : 8 + ((id + Math.floor(k / 4) + (row === rows - 1 && id % 3 ? 1 : 0)) % 4)
+          const sunFade = row === 0 ? 1 : 0.88 + (0.12 * row) / (rows - 1)
+          const aged = 1 - (0.075 * ((k * 71 + id * 13 + row * 3) % 8)) / 8
           const left = (cell % 4) / 4,
             top = 1 - Math.floor(cell / 4) / 4
           for (const [t, y, q, b] of [
@@ -188,7 +208,11 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
           ]) {
             sector.v.push(x + dx * t, y, z + dz * t)
             sector.uv.push(left + 0.002 + 0.246 * q, top - 0.004 - (b ? 0 : 0.241))
-            sector.colors.push(color.r, color.g, color.b)
+            sector.colors.push(
+              color.r * sunFade * aged,
+              color.g * sunFade * aged,
+              color.b * sunFade * aged,
+            )
           }
         }
         if (cp && len > 3)
@@ -430,6 +454,7 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
     return pool(m.mesh(), 120)
   }
   const stalls = [stall(0), stall(1), stall(2)]
+  const stallsPlaced: { p: Point; a: number }[] = []
   for (let k = 0; k < 90; k++) {
     const a = (k * TAU) / 90,
       r = k % 3 === 0 ? 142 : 139
@@ -437,6 +462,7 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
     const p = { x: 19 + Math.sin(a) * r, z: 9 + Math.cos(a) * r }
     if (reserved(p, 7) || !clearRoad(p, 2.42)) continue
     solid(p, 3.03, 1.55, a)
+    stallsPlaced.push({ p, a })
     const o = stalls[k % 3]
     place(o, o.count++, p.x, 0, p.z, a + Math.PI)
     place(dark, dark.count++, p.x, 0.03, p.z, a, 0.58)
@@ -446,5 +472,7 @@ export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, 
   billboard(-121, 34, Math.PI, 'मेट्रो', 'METRO     ↘', '#a33029')
   billboard(-66, -113, 0, 'राजीव चौक', 'METRO     ↘', '#ad3128')
   billboard(142, 79, Math.PI, 'बाहरी वृत्त', 'OUTER CIRCLE   ↑', '#105f59')
+  const furnish = furniture(scene, props, fixtures, reserved)
+  for (const { p, a } of stallsPlaced) furnish(p, a)
   return { ground, walls, fixtures, lanterns, flag, atlas }
 }

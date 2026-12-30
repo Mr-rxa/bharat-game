@@ -88,14 +88,14 @@ export function duel(
         : h('Rival won  ·  Try again in Events', 'हार गए  ·  फिर खेलें'),
       4500,
     )
-    fx.play(win ? 1 : 2)
+    void fx.play(win ? 'pass' : 'fail')
     stop()
   }
   function tick() {
     if (!state.active) return
     const countdown = state.time <= 0
     state.time += step
-    if (countdown && state.time > 0) fx.play(4)
+    if (countdown && state.time > 0) audio.ui()
     const prior = { s: state.s, edge: state.edge, angle: rival.rotation.y }
     const e = lap[state.edge]
     if (state.time > 0) {
@@ -114,7 +114,7 @@ export function duel(
           finish(true)
           return
         }
-        if (state.gate === gates.length - 1) fx.play(8)
+        if (state.gate === gates.length - 1) audio.ui()
         game.mark(gates[state.gate])
         audio.ui()
       }

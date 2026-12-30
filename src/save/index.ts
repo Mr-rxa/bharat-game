@@ -4,10 +4,13 @@ export const key = 'bharat.circle.1'
 export const defaults = () => ({
   lang: 0 as 0 | 1,
   volume: 55,
-  quality: 1,
+  quality: 3,
+  fps: false,
   controls: 0,
   music: true,
-  reactions: 2,
+  reactions: 0,
+  voiceVolume: 80,
+  voiceMuted: false,
   sensitivity: 50,
 })
 export type Settings = ReturnType<typeof defaults>
@@ -15,14 +18,16 @@ export function prefs() {
   const s = defaults()
   try {
     const v = JSON.parse(localStorage.getItem(key + '.prefs') || '{}')
-    for (const k of ['lang', 'volume', 'quality', 'controls', 'sensitivity'] as const)
+    for (const k of ['lang', 'volume', 'voiceVolume', 'quality', 'controls', 'sensitivity'] as const)
       if (
         Number.isInteger(v[k]) &&
         v[k] >= 0 &&
-        v[k] <= { lang: 1, volume: 100, quality: 2, controls: 2, sensitivity: 100 }[k]
+        v[k] <= { lang: 1, volume: 100, voiceVolume: 100, quality: 3, controls: 2, sensitivity: 100 }[k]
       )
         s[k] = v[k]
-    if ([0, 1, 2].includes(v.reactions)) s.reactions = v.reactions
+    // Consent belongs to this play session. Ignore the legacy 18+ default, even on upgraded saves.
+    s.voiceMuted = v.voiceMuted === true
+    s.fps = v.fps === true
     s.music = v.music !== false
   } catch {}
   return s

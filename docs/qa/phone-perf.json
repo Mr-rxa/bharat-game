@@ -1,0 +1,21 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "dpr": 2,
+  "CPUThrottle": 4,
+  "initial": "1.6 FPS · Auto / Low",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "elapsedMs": 15100,
+  "frames": 59,
+  "meanFPS": 3.91,
+  "p95ms": 483,
+  "drawingBuffer": [
+    455,
+    210
+  ],
+  "overlay": "3.6 FPS · Auto / Eco",
+  "errors": []
+}

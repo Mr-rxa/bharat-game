@@ -27,6 +27,7 @@ export function dashboard(
  <button id="interact"></button><div id="pad"><div></div></div>
  <button class="touch" id="jump"></button><button class="touch" id="boost"></button>
  <div id="buttons"><button id="camera" class="glass"></button><button id="jobs" class="glass"></button></div>
+ <button id="vlog" class="glass"></button>
  <button id="fight" class="glass"></button>
  <div id="battle" hidden></div><div id="counter" hidden></div>
  <button id="weapon"></button><button id="attack"></button><button id="guard"></button>
@@ -112,7 +113,8 @@ export function dashboard(
     }
     arrows.instanceMatrix.needsUpdate = true
   }
-  let units: Point[] = []
+  let units: Point[] = [],
+    lastDraw = -1
   function draw(el: HTMLCanvasElement, full: boolean) {
     const g = el.getContext('2d')!,
       w = el.width,
@@ -197,14 +199,19 @@ export function dashboard(
       recalc()
       last = time
     }
-    draw($('map') as HTMLCanvasElement, false)
+    if (time - lastDraw >= 0.065 || time < lastDraw) {
+      lastDraw = time
+      draw($('map') as HTMLCanvasElement, false)
+    }
     set('cash', '₹' + profile.cash.toLocaleString('en-IN'))
     set('heat', heat ? '★'.repeat(heat) : '')
     set(
       'kicker',
       job
         ? job.name[prefs.lang] + '   ·   ' + Math.ceil(mission.limit - mission.clock) + ' s'
-        : h('NEW DELHI   /   FREE ROAM', 'नई दिल्ली   /   खुली सैर'),
+        : !player.ride()
+          ? h('RAUNAK  /  ROAST CAM', 'रौनक  /  रोस्ट कैम')
+          : h('NEW DELHI   /   FREE ROAM', 'नई दिल्ली   /   खुली सैर'),
     )
     set(
       'destination',
@@ -222,6 +229,8 @@ export function dashboard(
     )
     $('hud').classList.toggle('driving', !!player.ride())
     const active = $('hud').classList.contains('fighting')
+    $('vlog').hidden = !!player.ride() || active || !!job || !!heat
+    set('vlog', player.actor.filming ? '● REC' : h('Vlog', 'व्लॉग') + (mobile ? '' : '  B'))
     $('fight').hidden = !!job
     $('hud').classList.toggle('canEnter', !!(car ? car.unlocked || !car.held : player.nearest(pos) >= 0))
     set('fight', active ? h('Holster', 'रखें') : h('Weapons', 'हथियार') + (mobile ? '' : '  F'))

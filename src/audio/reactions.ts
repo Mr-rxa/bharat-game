@@ -1,128 +1,189 @@
-import shock from './shock.mp3'
-import disbelief from './disbelief.mp3'
-import crash from './fx0.mp3'
-import win from './fx1.mp3'
-import fail from './fx2.mp3'
-import chase from './fx3.mp3'
 import type { Settings } from '../save'
+import { step, type Point } from '../core/math'
+import { box, contact, type Box } from '../core/contact'
+import lines from './lines.json'
 
-export const kinds = [
-  'Crash',
-  'Victory',
-  'Failure',
-  'Chase',
-  'Start',
-  'First hit',
-  'Driver down',
-  'Nitro',
-  'Final gate',
-] as const
-const cues = [crash, win, fail, chase]
-import roast from './roast.mp3'
-import brave from './fearless.mp3'
-import regret from './regret.mp3'
-import danger from './danger.mp3'
-import go from './go.mp3'
-import trouble from './trouble.mp3'
-// Authentic excerpts from the LibriVox recording credited in CREDITS.md.
-const lines = [
-  [roast, 'कुछ विचित्र जीव हैं।', 'Kuch vichitra jeev hain.'],
-  [brave, 'ऐसा साहसी, ऐसा निर्भीक।', 'Aisa saahasi, aisa nirbheek.'],
-  [regret, 'मुझे बड़ा पश्चाताप हुआ।', 'Mujhe bada pashchataap hua.'],
-  [danger, 'यह मेरे जीवन का सबसे नाज़ुक समय है।', 'Yeh mere jeevan ka sabse naazuk samay hai.'],
-  [go, 'हाँ हाँ, चलो।', 'Haan haan, chalo.'],
-  [shock, 'Oh, shit!', 'Oh, shit!'],
-  [disbelief, 'Dude, what the fuck?', 'Dude, what the fuck?'],
-  [trouble, 'नई बला गले पड़ी।', 'Nayi bala gale padi.'],
-]
-function clips() {
-  const urls = new Map<number, string>()
-  let db: IDBDatabase | undefined
-  const install = (i: number, blob?: Blob) => {
-    if (urls.has(i)) URL.revokeObjectURL(urls.get(i)!)
-    if (blob) urls.set(i, URL.createObjectURL(blob))
-    else urls.delete(i)
-  }
-  try {
-    const open = indexedDB.open('bharat-event-sounds', 1)
-    open.onupgradeneeded = () => open.result.createObjectStore('audio')
-    open.onsuccess = () => {
-      db = open.result
-      kinds.forEach((_, i) => {
-        const r = db!.transaction('audio').objectStore('audio').get(i)
-        r.onsuccess = () => {
-          if (r.result instanceof Blob) install(i, r.result)
-        }
-      })
-    }
-  } catch {}
+export type Moment = keyof typeof lines
+export const kinds: Record<Moment, [string, string]> = {
+  near: ['Near miss', 'बाल-बाल बचे'],
+  crash: ['Crash', 'टक्कर'],
+  bump: ['Pedestrian bump', 'राहगीर से टक्कर'],
+  chase: ['Police chase', 'पुलिस का पीछा'],
+  fall: ['Fall', 'गिरना'],
+  idle: ['Idle', 'खाली वक्त'],
+  pass: ['Mission pass', 'काम पूरा'],
+  fail: ['Mission fail', 'काम असफल'],
+}
+const urls = import.meta.glob('./raunak/*.mp3', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>
+
+export function rotation(random = Math.random) {
+  const previous = new Map<Moment, number>()
+  let nextAt = -Infinity
   return {
-    urls,
-    import(i: number, blob?: Blob) {
-      install(i, blob)
-      return new Promise<boolean>((resolve) => {
-        if (!db) return resolve(false)
-        try {
-          const tx = db.transaction('audio', 'readwrite'),
-            store = tx.objectStore('audio')
-          if (blob) store.put(blob, i)
-          else store.delete(i)
-          tx.oncomplete = () => resolve(true)
-          tx.onabort = tx.onerror = () => resolve(false)
-        } catch {
-          resolve(false)
-        }
-      })
+    choose(key: Moment, now: number) {
+      if (now < nextAt) return
+      const n = lines[key].length,
+        last = previous.get(key)
+      return last === undefined
+        ? Math.floor(random() * n)
+        : (last + 1 + Math.floor(random() * (n - 1))) % n
+    },
+    started(key: Moment, index: number, now: number) {
+      previous.set(key, index)
+      nextAt = now + 5000
     },
   }
 }
-export function reactions(settings: Settings, caption: (s: string) => void) {
-  const custom = clips(),
-    next = [0, 0, 0, 0]
-  const player = new Audio()
-  let last = -Infinity,
-    timer = 0
-  const effects = new Audio()
+
+export function reactions(
+  settings: Settings,
+  caption: (s: string) => void,
+  context: () => AudioContext | undefined,
+) {
+  const picker = rotation()
+  let node: AudioBufferSourceNode | undefined, gain: GainNode | undefined
+  let pending = false,
+    epoch = 0
+  let current: Moment | undefined
+  const enabled = () =>
+    settings.reactions === 2 && !settings.voiceMuted && settings.voiceVolume > 0 && settings.volume > 0
+  function volume() {
+    if (!enabled()) stop()
+    else if (gain) gain.gain.value = (settings.voiceVolume * settings.volume) / 10000
+  }
   function stop() {
-    player.pause()
-    clearTimeout(timer)
-    effects.pause()
+    epoch++
+    pending = false
+    current = undefined
+    node?.stop()
+    node?.disconnect()
+    node = undefined
   }
-  function play(i: number, preview = false) {
-    const now = performance.now()
-    if (
-      !settings.reactions ||
-      (!preview &&
-        ((i === 0 && now - last < 3800) ||
-          (i === 7 && now - last < 7000) ||
-          (i === 5 && now - last < 1900)))
-    )
-      return
-    stop()
-    last = now
-    const alternate = !preview && i < 4 && next[i]++ % 2
-    const adult = settings.reactions === 2
-    const variant =
-      adult && !alternate && i === 0
-        ? 5
-        : adult && !alternate && i === 2
-          ? 6
-          : alternate && (i === 0 || i === 3)
-            ? 7
-            : [0, 1, 2, 3, 4, 7, 1, 4, 3][i]
-    const [src, hi, latin] = lines[variant]
-    const own = settings.reactions === 2 && custom.urls.get(i)
-    caption(own ? kinds[i] : settings.lang ? hi : latin)
-    if (!settings.volume) return
-    player.src = own || src
-    player.volume = settings.volume / 100
-    void player.play().catch(() => {})
-    if (!own && cues[i]) {
-      effects.src = cues[i]
-      effects.volume = settings.volume * 0.002
-      void effects.play().catch(() => {})
+  async function play(key: Moment, preview = false) {
+    const ac = context()
+    if (!enabled() || !ac || node || pending) return false
+    const i = picker.choose(key, performance.now())
+    if (i === undefined) return false
+    const ticket = ++epoch,
+      ctrl = new AbortController()
+    const timeout = window.setTimeout(() => ctrl.abort(), 4000)
+    pending = true
+    try {
+      if (ac.state === 'suspended') await ac.resume()
+      if (ticket !== epoch || ac.state !== 'running') return false
+      const response = await fetch(urls[`./raunak/${key}${i}.mp3`], { signal: ctrl.signal })
+      if (!response.ok) return false
+      const clip = await ac.decodeAudioData(await response.arrayBuffer())
+      if (ticket !== epoch || !enabled() || ac.state !== 'running') return false
+      if (!gain) {
+        gain = ac.createGain()
+        gain.connect(ac.destination)
+      }
+      volume()
+      const src = ac.createBufferSource()
+      src.buffer = clip
+      src.connect(gain)
+      src.onended = () => {
+        src.disconnect()
+        if (node === src) {
+          node = undefined
+          current = undefined
+        }
+      }
+      src.start()
+      node = src
+      current = key
+      picker.started(key, i, performance.now())
+      if (!preview) caption(lines[key][i][settings.lang ? 0 : 1])
+      return true
+    } catch {
+      return false
+    } finally {
+      clearTimeout(timeout)
+      if (ticket === epoch) pending = false
     }
-    timer = window.setTimeout(stop, 8000)
   }
-  return { play, stop, custom }
+  return {
+    play,
+    stop,
+    volume,
+    enabled,
+    get current() {
+      return current
+    },
+  }
+}
+
+// Only a sustained close pass without contact should count as a near miss.
+export function moments() {
+  let idle = 0,
+    air = 0,
+    previousHeat = 0,
+    pass = 0,
+    blocked = false,
+    touch = false
+  return (
+    body: Box,
+    y: number,
+    driving: boolean,
+    speed: number,
+    impact: number,
+    heat: number,
+    vehicles: Box[],
+    pedestrians: (Point & { recover?: number })[],
+    busy = false,
+  ): Moment | undefined => {
+    let event: Moment | undefined
+    if (!previousHeat && heat) event = 'chase'
+    previousHeat = heat
+    if (!driving && y > 0.05) air = Math.max(y, air)
+    else {
+      if (!driving && air > 0.68) event ??= 'fall'
+      air = 0
+    }
+    idle = busy || Math.abs(speed) > 0.12 || heat || air ? 0 : idle + step
+    if (idle >= 24) {
+      idle = 0
+      event ??= 'idle'
+    }
+    if (!driving) {
+      pass = 0
+      touch = false
+      blocked = false
+      return event
+    }
+    const bump =
+      Math.abs(speed) > 1 &&
+      pedestrians.some(
+        (p) =>
+          !(p.recover && p.recover > 0) &&
+          Math.abs(p.x - body.x) < 4 &&
+          Math.abs(p.z - body.z) < 4 &&
+          contact(body, box(p, 0, 'foot')),
+      )
+    if (bump && !touch) event ??= 'bump'
+    touch = bump
+    if (impact > 0) event ??= 'crash'
+    const fast = Math.abs(speed) > 8
+    const margin = { ...body, w: body.w + 0.95 }
+    let close = false
+    if (fast)
+      for (const car of vehicles) {
+        if (Math.abs(car.x - body.x) > 7 || Math.abs(car.z - body.z) > 7) continue
+        if (contact(body, car)) blocked = true
+        else if (contact(margin, car)) close = true
+      }
+    if (impact || bump) blocked = true
+    if (close) pass += step
+    else {
+      if (fast && !blocked && pass >= 0.05) event ??= 'near'
+      pass = 0
+      blocked = false
+    }
+    return event
+  }
 }
