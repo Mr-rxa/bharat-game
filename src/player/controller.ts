@@ -16,7 +16,7 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false, fi
     turbo: false,
     first: false,
     yaw: Math.PI / 2,
-    pitch: 0.206,
+    pitch: city ? 0.174 : 0.206,
     heading: Math.PI / 2,
     phase: 0,
     mounted: -1,
@@ -102,7 +102,8 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false, fi
       c.heading = m.heading
       c.speed = m.speed
       c.look -= step
-      if (c.look < 0) c.yaw += delta(c.heading, c.yaw) * step * (Math.abs(m.speed) > 1 ? 5 : 1.3)
+      if (c.look < 0)
+        c.yaw += delta(c.heading, c.yaw) * step * (city && c.first ? 12 : Math.abs(m.speed) > 1 ? 5 : 1.3)
     } else {
       c.speed = up || side ? (fast ? 7.3 : 3.6) : 0
       if (c.speed) c.heading += delta(c.yaw + Math.atan2(side, up), c.heading) * 0.32
@@ -173,7 +174,7 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false, fi
   let boom = 5
   function follow(camera: T.PerspectiveCamera, dt: number) {
     const v = ride(),
-      wanted = (v ? 7.4 : 4.67) * (camera.aspect < 0.8 ? (city ? 1.66 : 1.39) : 1)
+      wanted = (v ? (city ? 6.55 : 7.4) : 4.67) * (camera.aspect < 0.8 ? (city ? 1.53 : 1.39) : 1)
     if (c.first) {
       const a = c.pitch - 0.17
       camera.position.set(
@@ -188,10 +189,10 @@ export async function controller(scene: T.Scene, walls: Wall[], city = false, fi
     }
     const clear = cast(pos, c.yaw + Math.PI, wanted, walls, 0.35)
     boom = Math.min(clear, boom + dt * (city ? 24 : 8))
-    const y = pos.y + (v ? 1.53 : 1.31)
+    const y = pos.y + (v ? (city ? 1.36 : 1.53) : 1.31)
     camera.position.set(
       pos.x - boom * Math.sin(c.yaw),
-      y + boom * Math.tan(c.pitch) + (v ? 0.77 : 0),
+      y + boom * Math.tan(c.pitch) + (v ? (city ? 0.57 : 0.77) : 0),
       pos.z - boom * Math.cos(c.yaw),
     )
     camera.lookAt(pos.x, y, pos.z)

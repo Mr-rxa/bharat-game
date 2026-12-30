@@ -1,6 +1,6 @@
 import { reactions } from './audio/reactions'
 import { route } from './missions/navigate'
-import { monsoon, climate } from './weather'
+import { monsoon, climate, surfaces } from './weather'
 import { sound } from './audio'
 import './ui/base.css'
 import * as T from 'three'
@@ -22,6 +22,7 @@ export async function start(
   audio: ReturnType<typeof sound>,
   resume: boolean,
 ) {
+  const maps = await surfaces()
   const canvas = $('game') as HTMLCanvasElement
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
@@ -49,7 +50,7 @@ export async function start(
     police = patrol(scene, walls)
   const state = initial(),
     hud = interfaceLayer(scene, player, state, settings, police)
-  const weather = climate(scene, sun, hemi, ground, renderer)
+  const weather = climate(scene, sun, hemi, ground, renderer, maps)
   const hi = hud.hi
   const fx = reactions(settings, (s) => hud.notify(s, 2.5))
   let time = 0,

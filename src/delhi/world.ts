@@ -2,7 +2,7 @@ import { clearRoad, verge, poles } from './roads'
 import * as T from 'three'
 import { paint, Model, batch, place, shade } from '../core/model'
 import { dist, offset, rng, type Wall, type Point, TAU } from '../core/math'
-import { storefront } from '../world/map'
+
 import { map, edges } from './network'
 
 export function terrain(c: CanvasRenderingContext2D, radar = false) {
@@ -52,7 +52,7 @@ export function terrain(c: CanvasRenderingContext2D, radar = false) {
   }
 }
 
-export function buildCity(scene: T.Scene) {
+export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) {
   const fixtures: Wall[] = []
   function solid(p: Point, w: number, d = w, a = 0) {
     fixtures.push({ x: p.x, z: p.z, w, d, a, h: 2.5 })
@@ -72,14 +72,27 @@ export function buildCity(scene: T.Scene) {
   )
   ground.receiveShadow = true
   scene.add(ground)
-  const atlas = storefront()
+  atlas.colorSpace = T.SRGBColorSpace
+  atlas.anisotropy = 4
+  const lanterns: Point[] = []
   const mat = new T.MeshLambertMaterial({
     map: atlas,
     vertexColors: true,
     emissiveMap: atlas,
-    emissive: 0x423734,
+    emissive: 0xffffff,
     side: T.DoubleSide,
   })
+  // Bright shop interiors stay lit while painted plaster follows daylight.
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
+    #include <emissivemap_fragment>
+    float warm=smoothstep(.08,.47,totalEmissiveRadiance.r-totalEmissiveRadiance.b);
+    totalEmissiveRadiance*=.047+warm*.98;
+    `,
+    )
+  }
   type Group = { v: number[]; uv: number[]; colors: number[] }
   const sectors = new Map<string, Group>()
   const post = new Model()
@@ -207,8 +220,10 @@ export function buildCity(scene: T.Scene) {
   pole.box('#34434a', 0, 7.19, 1, 0.095, 0.13, 2.2).box('#fae0a6', 0, 7.08, 1.89, 0.51, 0.13, 0.98)
   const lamp = pool(pole.mesh(), 3600)
   const trees = [0, 1, 2].map((i) => {
-    const model = new Model().cyl('#70523d', 0, 2.65, 0, 0.36, 5.3, 0.18, 7)
-    for (const s of [-1, 1]) model.cyl('#704934', 0.75 * s, 4, 0, 0.16, 3.6, 0.11, 6, -s * 0.5)
+    const model = new Model()
+      .cyl('#514335', 0, 2.3, 0, 0.321, 4.6, 0.144, 9)
+      .cyl('#493a2e', 0, 0.46, 0, 0.433, 0.92, 0.247, 9)
+    for (const s of [-1, 1]) model.cyl('#53402f', 0.65 * s, 4, 0, 0.141, 3.1, 0.073, 7, -s * 0.5)
     for (let j = 0; j < 6; j++) {
       const a = j * 2.4 + i
       model.cyl(
@@ -227,34 +242,16 @@ export function buildCity(scene: T.Scene) {
     return pool(model.mesh(), 4000)
   })
   // Crossed, cut-out branch clusters keep fine leaf silhouettes in a single batch.
-  const leafMap = paint(512, 512, (c) => {
-    const r = rng(808)
-    for (let j = 0; j < 156; j++) {
-      const a = j * 2.399,
-        radius = Math.sqrt(r()) * 191,
-        x = 256 + radius * Math.cos(a),
-        y = 254 + radius * Math.sin(a)
-      const tone = Math.floor(1.3 + 2 * r() + (250 - y) / 154)
-      for (let k = 0; k < 120; k++) {
-        const t = r() * TAU,
-          d = r() ** 0.6 * 55
-        const py = y + Math.sin(t) * d * 0.81
-        const shade = Math.min(5, Math.max(0, Math.floor(tone + (y - py) / 35 + r() * 1.35)))
-        c.fillStyle = ['#1d3020', '#254426', '#365d2a', '#52752f', '#819b42', '#b1bc61'][shade]
-        c.beginPath()
-        c.ellipse(x + d * Math.cos(t), py, 3 + r() * 6, 2 + r() * 3, t, 0, TAU)
-        c.fill()
-      }
-    }
-  })
+  leafMap.colorSpace = T.SRGBColorSpace
+  leafMap.anisotropy = 2
   const leafMat = new T.MeshLambertMaterial({
     map: leafMap,
     alphaTest: 0.42,
     side: T.DoubleSide,
     emissiveMap: leafMap,
-    emissive: 0x414033,
+    emissive: 0x575443,
   })
-  const crowns = pool(new T.Mesh(new T.PlaneGeometry(10, 7.9), leafMat), 36000)
+  const crowns = pool(new T.Mesh(new T.PlaneGeometry(12.6, 8.4), leafMat), 36000)
   crowns.userData.distance = 165
   crowns.castShadow = true
   for (const tree of trees) tree.userData.distance = 161
@@ -268,7 +265,7 @@ export function buildCity(scene: T.Scene) {
     place(o, o.count++, p.x, 0, p.z, rand() * 6, s)
     place(dark, dark.count++, p.x, 0.03, p.z, 0, s)
     for (let j = 0; j < 3; j++)
-      place(crowns, crowns.count++, p.x, 7.4 * s, p.z, p.x + (j * Math.PI) / 3, s)
+      place(crowns, crowns.count++, p.x, (6.93 + 0.29 * j) * s, p.z, p.x + (j * Math.PI) / 3, s)
   }
   for (let i = 0; i < 110; i++) {
     const a = i * 2.4,
@@ -305,6 +302,7 @@ export function buildCity(scene: T.Scene) {
           const q = offset(a, angle + Math.PI / 2, side * (w / 2 + 0.93))
           if (clearRoad(q, 0.52)) {
             solid(q, 0.27)
+            lanterns.push(offset(q, angle - (side * Math.PI) / 2, 1.89))
             place(lamp, lamp.count++, q.x, 0, q.z, angle - (side * Math.PI) / 2)
           }
         }
@@ -436,5 +434,5 @@ export function buildCity(scene: T.Scene) {
   billboard(-121, 34, Math.PI, 'मेट्रो', 'METRO     ↘', '#a33029')
   billboard(-66, -113, 0, 'राजीव चौक', 'METRO     ↘', '#ad3128')
   billboard(142, 79, Math.PI, 'बाहरी वृत्त', 'OUTER CIRCLE   ↑', '#105f59')
-  return { ground, walls, fixtures }
+  return { ground, walls, fixtures, lanterns }
 }

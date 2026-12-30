@@ -1,3 +1,4 @@
+import { saloon } from './saloon'
 import { Model } from '../core/model'
 export type Kind = 'scooter' | 'auto' | 'suv' | 'sedan' | 'jeep' | 'bike'
 const tyre = '#191e2a',
@@ -13,12 +14,8 @@ export function vehicle(
   lite = false,
 ) {
   if (kind === 'bike') return motorcycle(color, lite)
-  if (kind === 'sedan' || kind === 'jeep')
-    return customCar(
-      kind === 'jeep',
-      color === '#eb4523' ? (kind === 'jeep' ? '#cf3722' : '#124589') : color,
-      lite,
-    )
+  if (kind === 'sedan') return saloon(color === '#eb4523' ? '#124589' : color, lite)
+  if (kind === 'jeep') return hardtop(color === '#eb4523' ? '#cf3722' : color, lite)
   const m = new Model()
   const shape = lite ? m.box.bind(m) : m.panel.bind(m)
   const bike = kind === 'scooter',
@@ -110,27 +107,27 @@ export function vehicle(
   return m.mesh()
 }
 
-// A compact city saloon and a short-wheelbase Indian hardtop.
-function customCar(boxy: boolean, paint: string, lite: boolean) {
+// Short-wheelbase Indian hardtop.
+function hardtop(paint: string, lite: boolean) {
   const m = new Model(),
     steel = '#bec5cd',
     trim = '#101621',
     tint = '#183447',
     tire = '#14151b'
   const shape = lite ? m.box.bind(m) : m.panel.bind(m)
-  const end = boxy ? 1.92 : 2.22,
-    r = boxy ? 0.424 : 0.327,
-    top = boxy ? 1.96 : 1.48
+  const end = 1.92,
+    r = 0.424,
+    top = 1.96
   m.box(trim, 0, 0.45, 0, 1.8, 0.18, end * 2 - 0.2)
-  shape(paint, 0, boxy ? 0.88 : 0.76, 0, 1.91, boxy ? 0.72 : 0.61, end * 2 - 0.12)
-  m.box(paint, 0, boxy ? 1.21 : 1.061, end - 0.68, 1.78, 0.13, 1.17, 0, 0.075)
+  shape(paint, 0, 0.88, 0, 1.91, 0.72, end * 2 - 0.12)
+  m.box(paint, 0, 1.21, end - 0.68, 1.78, 0.13, 1.17, 0, 0.075)
   if (!lite) {
     for (const sign of [-1, 1]) {
       m.box(trim, sign * 0.967, 0.79, -0.33, 0.017, 0.48, 0.019)
       m.box(trim, sign * 0.967, 0.79, 0.95, 0.017, 0.48, 0.019)
       m.box(steel, sign * 0.956, 0.55, 0, 0.037, 0.033, 2.15)
       for (const z of [-1, 1]) {
-        const center = z * (boxy ? 1.21 : 1.424)
+        const center = z * 1.21
         for (let k = -5; k <= 5; k++) {
           const a = k * 0.256
           m.box(
@@ -147,58 +144,32 @@ function customCar(boxy: boolean, paint: string, lite: boolean) {
         }
       }
     }
-    m.box(trim, 0, top + 0.018, (boxy ? -1.81 : -1.35) - 0.061, 1.85, 0.063, 0.246)
-    m.box(red, 0, top - 0.024, (boxy ? -1.81 : -1.35) - 0.15, 0.565, 0.032, 0.05)
+    m.box(trim, 0, top + 0.018, -1.81 - 0.061, 1.85, 0.063, 0.246)
+    m.box(red, 0, top - 0.024, -1.81 - 0.15, 0.565, 0.032, 0.05)
     m.box(steel, 0, 0.784, -end - 0.033, 1.57, 0.018, 0.057)
-    if (!boxy) {
-      m.orb(paint, 0, 1.61, -0.994, 0.044, 0.052, 0.122, true)
-      m.box(trim, 0, 1.129, -2.16, 1.86, 0.02, 0.192)
-      m.box(trim, 0, 0.452, -2.331, 1.62, 0.056, 0.032)
-      for (const x of [-0.61, 0.61]) m.box(red, x, 0.551, -2.331, 0.276, 0.028, 0.036)
-    }
   }
-  const back = boxy ? -1.81 : -1.35,
-    front = boxy ? 0.61 : 0.88
-  const hi = boxy ? 1.21 : 1.03,
+  const back = -1.81,
+    front = 0.61
+  const hi = 1.21,
     depth = front - back
   shape(tint, 0, (hi + top) / 2, (front + back) / 2, 1.76, top - hi, depth)
   shape(trim, 0, top, (front + back) / 2, 1.86, 0.1, depth + 0.08)
-  if (!boxy) {
-    m.box(tint, 0, 1.24, 0.98, 1.74, 0.68, 0.2, 0, -0.81)
-    m.box(tint, 0, 1.24, -1.51, 1.74, 0.66, 0.17, 0, 0.8)
-    shape(paint, 0, 1.546, -0.235, 1.82, 0.092, 2.3)
-    m.box('#112435', 0, 1.257, -1.531, 1.735, 0.66, 0.215, 0, 0.8)
-    for (let k = 0; k < 5; k++)
-      m.box('#233948', 0, 1.345 - 0.043 * k, -1.575 - 0.043 * k, 1.675, 0.009, 0.035, 0, 0.8)
-    for (const dir of [-1, 1]) {
-      m.box(paint, 0.869 * dir, 1.253, -1.531, 0.111, 0.693, 0.242, 0, 0.8)
-      m.box(paint, 0.869 * dir, 1.253, 0.99, 0.11, 0.677, 0.228, 0, -0.81)
-    }
-    m.box('#d53a2c', 0, 1.113, -1.841, 0.34, 0.022, 0.061)
-    m.box('#c2cbd2', 0, 0.801, -2.208, 1.16, 0.037, 0.034)
-    m.box('#182433', 0, 0.413, -2.215, 1.82, 0.14, 0.114)
-    shape(paint, 0, 1.107, -2.02, 1.92, 0.073, 0.38)
-    m.box(trim, 0, 1.16, -2.15, 1.9, 0.052, 0.177)
-    m.box('#800e1f', 0, 0.92, -end, 1.56, 0.113, 0.04)
-    m.box(red, 0, 0.935, -end - 0.026, 1.65, 0.032, 0.025)
-  } else {
-    m.box(trim, 0, 1.57, -1.81, 1.87, 0.79, 0.13)
-    m.box(glass, 0, 1.57, -1.882, 1.68, 0.52, 0.042)
-    m.cyl(tire, 0, 1.06, -2.05, 0.484, 0.34, 0.484, 24, 0, Math.PI / 2)
-    m.cyl(steel, 0, 1.06, -2.23, 0.32, 0.047, 0.32, 16, 0, Math.PI / 2)
-    m.cyl(trim, 0, 1.06, -2.26, 0.269, 0.036, 0.269, 16, 0, Math.PI / 2)
-    for (let j = -3; j <= 3; j++) m.box(trim, j * 0.137, 0.92, end, 0.082, 0.42, 0.096)
-  }
+  m.box(trim, 0, 1.57, -1.81, 1.87, 0.79, 0.13)
+  m.box(glass, 0, 1.57, -1.882, 1.68, 0.52, 0.042)
+  m.cyl(tire, 0, 1.06, -2.05, 0.484, 0.34, 0.484, 24, 0, Math.PI / 2)
+  m.cyl(steel, 0, 1.06, -2.23, 0.32, 0.047, 0.32, 16, 0, Math.PI / 2)
+  m.cyl(trim, 0, 1.06, -2.26, 0.269, 0.036, 0.269, 16, 0, Math.PI / 2)
+  for (let j = -3; j <= 3; j++) m.box(trim, j * 0.137, 0.92, end, 0.082, 0.42, 0.096)
   for (const sign of [-1, 1]) {
     shape(trim, 0, 0.513, end * sign, 1.98, 0.195, 0.19)
     m.box(steel, 0, 0.483, (end + 0.102) * sign, 1.3, 0.047, 0.036)
-    const x = boxy && sign === -1 ? 0.66 : 0
+    const x = sign === -1 ? 0.66 : 0
     m.box('#fff9d3', x, 0.69, (end + 0.03) * sign, 0.46, 0.135, 0.073)
     for (let j = -4; j <= 4; j++)
       m.box(trim, x + j * 0.04, 0.692, (end + 0.073) * sign, 0.023, 0.075, 0.01)
     for (const dir of [-1, 1]) {
-      const z = dir * (boxy ? 1.21 : 1.424)
-      m.box(trim, sign * 0.95, boxy ? 0.896 : 0.674, z, 0.232, 0.125, 2 * r + 0.21)
+      const z = dir * 1.21
+      m.box(trim, sign * 0.95, 0.896, z, 0.232, 0.125, 2 * r + 0.21)
       m.cyl(tire, 0.931 * sign, r, z, r, 0.316, r, 18, Math.PI / 2)
       m.cyl(steel, 1.094 * sign, r, z, r * 0.674, 0.03, r * 0.674, 16, Math.PI / 2)
       m.cyl(trim, 1.112 * sign, r, z, r * 0.565, 0.027, r * 0.565, 16, Math.PI / 2)
@@ -213,15 +184,13 @@ function customCar(boxy: boolean, paint: string, lite: boolean) {
     for (const z of [front, back, (front + back) / 2])
       m.box(trim, sign * 0.89, (hi + top) / 2, z, 0.086, top - hi + 0.05, 0.094)
     shape(paint, sign * 1.03, hi + 0.087, front - 0.12, 0.33, 0.14, 0.163)
-    m.box('#89162c', sign * 0.727, boxy ? 0.91 : 0.899, -end, 0.388, 0.252, 0.132)
+    m.box('#89162c', sign * 0.727, 0.91, -end, 0.388, 0.252, 0.132)
     m.box(red, sign * 0.727, 0.96, -end - 0.081, 0.361, 0.07, 0.035)
     m.box('#ffc459', sign * 0.727, 0.848, -end - 0.079, 0.317, 0.049, 0.034)
     m.cyl(steel, sign * 0.64, 0.405, -end - 0.12, 0.067, 0.159, 0.067, 9, 0, Math.PI / 2)
-    if (boxy) {
-      m.cyl(trim, 0.706 * sign, 0.975, end, 0.204, 0.143, 0.204, 16, 0, Math.PI / 2)
-      m.cyl(light, 0.706 * sign, 0.975, end + 0.086, 0.146, 0.036, 0.146, 16, 0, Math.PI / 2)
-      m.box(trim, 0.68 * sign, 2.054, -0.52, 0.084, 0.1, 2.28)
-    } else m.box(light, 0.693 * sign, 0.918, end, 0.489, 0.14, 0.094)
+    m.cyl(trim, 0.706 * sign, 0.975, end, 0.204, 0.143, 0.204, 16, 0, Math.PI / 2)
+    m.cyl(light, 0.706 * sign, 0.975, end + 0.086, 0.146, 0.036, 0.146, 16, 0, Math.PI / 2)
+    m.box(trim, 0.68 * sign, 2.054, -0.52, 0.084, 0.1, 2.28)
   }
   return m.mesh()
 }
@@ -258,6 +227,28 @@ function motorcycle(color: string, lite: boolean) {
   }
   m.cyl(metal, -0.203, 0.36, -0.595, 0.078, 0.914, 0.068, 12, 0, 1.7)
   if (lite) commuter(m, '#86362f')
+  else {
+    // Rear mudguard, saddle welting, coil springs, disc and exhaust tip
+    for (let k = -5; k <= 3; k++) {
+      const a = k * 0.23
+      m.box(color, 0, 0.346 + 0.401 * Math.cos(a), -0.7 + 0.401 * Math.sin(a), 0.213, 0.027, 0.115, 0, a)
+    }
+    for (const s of [-1, 1]) {
+      m.box(tyre, 0.359 * s, 1.16, 0.42, 0.174, 0.064, 0.067)
+      m.box(metal, 0.337 * s, 1.155, 0.472, 0.159, 0.019, 0.017)
+      m.cyl(tyre, 0.183 * s, 0.561, -0.556, 0.031, 0.502, 0.036, 12, 0, 0.44)
+      for (let k = -6; k <= 6; k++)
+        m.cyl(metal, 0.183 * s, 0.561 + k * 0.027, -0.556 + k * 0.013, 0.045, 0.009, 0.045, 12, 0, 0.44)
+      m.cyl('#414754', 0.123 * s, 0.346, 0.7, 0.184, 0.023, 0.184, 24, Math.PI / 2)
+      m.cyl('#d9b364', 0.14 * s, 0.346, 0.7, 0.065, 0.021, 0.065, 18, Math.PI / 2)
+      m.box('#ab371e', 0.155 * s, 0.44, 0.593, 0.048, 0.138, 0.081)
+      m.box(tyre, 0.246 * s, 0.411, 0.016, 0.183, 0.053, 0.071)
+      m.box(metal, 0.187 * s, 0.816, -0.562, 0.023, 0.025, 0.477)
+      m.box(tyre, 0.092 * s, 1.15, 0.51, 0.134, 0.112, 0.115)
+      m.orb('#98c1bf', 0.092 * s, 1.188, 0.473, 0.06, 0.025, 0.041, true)
+    }
+    m.cyl(tyre, -0.203, 0.419, -1.054, 0.057, 0.023, 0.057, 20, 0, 1.7)
+  }
   return m.mesh()
 }
 

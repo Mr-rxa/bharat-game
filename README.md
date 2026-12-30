@@ -4,7 +4,7 @@
 
 **18+ audio is enabled on first launch.** Choose Settings → Meme reactions → Clean or Off before playing to avoid strong language. Existing choices are preserved.
 
-![Dilli LX on Inner Circle at sunset](docs/qa/Delhi.jpg)
+![Dilli LX on Inner Circle at sunset](docs/qa/InnerCircle.jpg)
 
 Choose **Play Delhi** to start free roam in Connaught Place. New players start in a Dilli LX sedan. Your previous vehicle selection carries over. Try **Fight** immediately, open **Events → Ring duel** or use **Events → Change ride** for the garage. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
 
@@ -25,6 +25,10 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 | Run on foot | Shift | Run |
 | Horn | H | Tap the speed readout |
 | Menu | Esc or P | Pause |
+
+**Try the cockpit.** In Play Delhi, use **1P** or **V** in the Dilli LX, Highway SUV or Aravali 4×4. Look around by dragging. The steering wheel and digital speedometer follow your inputs and car speed. Rotate to landscape on Balanced or High to see behind you in the live mirror. Use **3P** or **V** to return to the chase camera.
+
+[Driver’s seat](docs/qa/Cockpit.jpg) · [Phone view](docs/qa/PortraitDrive.jpg) · [Previous street view](docs/qa/Delhi.jpg)
 
 **Choose a ride.** The garage now offers the Deccan 350 motorcycle alongside the City scooter, Delhi auto, Dilli LX sedan, Highway SUV and Aravali 4×4. These are original models with distinct dimensions, acceleration, turning and grip. Wear survives reloading. Repair all costs ₹100 and restores the entire fleet. The speed display shows the arcade speed limit and turns red when you exceed it.
 
@@ -79,14 +83,14 @@ Choose Monsoon Circle or Continue Story to open the separate story save. Tap **�
 
 ## Run locally
 
-Use Node.js 22.12+ or 24 and a current WebGL 2 browser. No server-side application, keys or runtime asset downloads are needed.
+Use Node.js 22.12+ or 24 and a current WebGL 2 browser. The web build serves textures alongside the game. The standalone HTML embeds them. No API keys or third-party asset requests are needed for driving.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the printed local URL. Use Low graphics to reduce pixel count and disable reflections and directional shadows. The default Balanced setting uses a capped pixel ratio and cached lighting. High increases resolution and refreshes puddles more frequently.
+Open the printed local URL. Use Low graphics to reduce pixel count and disable reflections and directional shadows. The default Balanced setting uses a capped pixel ratio and cached lighting. High increases resolution and refreshes puddles more frequently. Select High before loading Delhi to enable multisample antialiasing on supported devices.
 
 ```sh
 npm test

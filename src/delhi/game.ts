@@ -1,7 +1,8 @@
+import { cockpit } from './cockpit'
 import * as T from 'three'
 import { sound } from '../audio'
 import { kinds, reactions } from '../audio/reactions'
-import { monsoon, climate } from '../weather'
+import { monsoon, climate, surfaces } from '../weather'
 import { step, dist, offset, delta } from '../core/math'
 import { detailRange } from '../core/model'
 import { controller } from '../player/controller'
@@ -13,6 +14,8 @@ import { initial } from '../missions/story'
 import { $ } from '../ui/hud'
 import { input } from '../ui/input'
 import { dialogs } from '../ui/dialogs'
+import leafUrl from './neem.webp'
+import facadeUrl from './facades.webp'
 import { buildCity } from './world'
 import { duel } from './duel'
 import { finish } from './finish'
@@ -26,8 +29,18 @@ export async function start(
   audio: ReturnType<typeof sound>,
   _resume: boolean,
 ) {
+  const loader = new T.TextureLoader()
+  const [maps, facades, leafMap] = await Promise.all([
+    surfaces(),
+    loader.loadAsync(facadeUrl),
+    loader.loadAsync(leafUrl),
+  ])
   const canvas = $('game') as HTMLCanvasElement
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: settings.quality === 2,
+    powerPreference: 'high-performance',
+  })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
@@ -45,7 +58,7 @@ export async function start(
   sun.shadow.bias = -0.0004
   scene.add(hemi, sun, sun.target)
 
-  const { ground, walls, fixtures } = buildCity(scene),
+  const { ground, walls, fixtures, lanterns } = buildCity(scene, facades, leafMap),
     lod = detailRange(scene)
   const player = await controller(scene, walls, true, fixtures),
     { c, pos, rides } = player
@@ -56,7 +69,7 @@ export async function start(
       (p) => nearest(p),
     ),
     road = streetscape(scene, player.near)
-  const weather = climate(scene, sun, hemi, ground, renderer)
+  const weather = climate(scene, sun, hemi, ground, renderer, maps)
   const game = career(),
     { profile, mission } = game
   rides.forEach((r, i) => (r.state.wear = profile.wear[i]))
@@ -83,7 +96,8 @@ export async function start(
     fight.start()
   }
   const race = duel(scene, player, game, hud, audio, fx)
-  const polish = finish(scene, player, road)
+  const interior = cockpit(scene, player, renderer)
+  const polish = finish(scene, player, road, lanterns, maps.sky, facades)
   const debug = import.meta.env.DEV && location.search.includes('delhiqa')
   let time = 0,
     sky = 0,
@@ -205,7 +219,7 @@ export async function start(
       goal: ['Visit 11 places', '11 स्थान घूमें'],
     },
   ]
-  const surfaces = rides.slice(2, 5).map((o, i) => {
+  const panels = rides.slice(2, 5).map((o, i) => {
     const attr = o.mesh.geometry.getAttribute('color')
     const stock = new T.Color(['#e2dbc7', '#124589', '#cf3722'][i])
     const ids = Array.from({ length: attr.count }, (_, k) => k).filter(
@@ -215,13 +229,14 @@ export async function start(
           Math.abs(attr.getZ(k) - stock.b) <
         0.0001,
     )
-    return { stock, attr, ids }
+    return { stock, attr, ids, coat: stock.clone() }
   })
   function repaint(i: number) {
     if (!wraps[i].unlocked()) i = 0
     profile.wrap = i
-    for (const { stock, attr, ids } of surfaces) {
+    for (const { stock, attr, ids, coat } of panels) {
       const col = i ? new T.Color(wraps[i].color) : stock
+      coat.copy(col)
       ids.forEach((k) => attr.setXYZ(k, col.r, col.g, col.b))
       attr.needsUpdate = true
     }
@@ -519,7 +534,7 @@ export async function start(
     if (fight.state.active) return
     c.first = !c.first
     c.yaw = c.heading
-    c.pitch = 0.206
+    c.pitch = c.first ? 0.206 : 0.174
   }
   $('fight').onclick = toggleFight
   $('weapon').onclick = fight.change
@@ -548,6 +563,7 @@ export async function start(
     keys.release()
     boosting = false
     apply()
+    if (debug && playing) render(0.1)
   }
   window.onpagehide = save
   // Reward a controlled drift when the rider straightens out without an impact.
@@ -709,11 +725,14 @@ export async function start(
     if (shake) camera.position.y += Math.sin(time * 82) * shake * 0.6
     camera.updateMatrixWorld()
     if (sun.target.position.distanceTo(pos) > 10) {
-      sun.position.set(pos.x + 38, 51, pos.z - 34)
+      sun.position.set(pos.x - 26, 36, pos.z + 56)
       sun.target.position.copy(pos)
       renderer.shadowMap.needsUpdate = true
     }
-    lod(camera)
+    lod(
+      camera,
+      c.first && c.mounted >= 2 && c.mounted <= 4 && camera.aspect > 0.88 && settings.quality > 0,
+    )
     hud.update(
       time,
       police.h.level,
@@ -725,12 +744,16 @@ export async function start(
     fight.draw()
     $('nitro').style.setProperty('--charge', boost + '%')
     $('hud').classList.toggle('turbo', c.turbo)
-    polish(camera, sky, c.turbo)
+    polish(camera, sky, c.turbo, turn)
     const fov =
-      60 + (camera.aspect < 0.75 ? 6 : 0) + Math.min(10, Math.abs(c.speed) * 0.27) + (c.turbo ? 6 : 0)
+      (c.first ? 72 : 56) +
+      (camera.aspect < 0.75 ? 9 : 0) +
+      Math.min(10, Math.abs(c.speed) * 0.27) +
+      (c.turbo ? 6 : 0)
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 8)
     camera.updateProjectionMatrix()
     weather.update(camera, sky, settings.quality)
+    interior(camera, turn, sky, settings.quality, panels[c.mounted - 2]?.coat ?? panels[1].coat)
     ;(scene.fog as T.FogExp2).density *= 0.44
     audio.tick(
       c.speed,
@@ -762,6 +785,10 @@ export async function start(
   if (import.meta.env.DEV && debug)
     Object.assign(window, {
       __delhi: {
+        setTime(t: number) {
+          sky = t
+          render(0.15)
+        },
         race,
         fight,
         tick,
