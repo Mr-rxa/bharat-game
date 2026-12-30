@@ -68,7 +68,7 @@ export function patrol(
       if (snap) {
         const a = p.c.heading + [Math.PI, 0, Math.PI / 2, -Math.PI / 2][i]
         for (const j of [0, 0.54, -0.54, 1.2, -1.2, 2.1, -2.1]) {
-          const candidate = snap(offset(p.pos, a + j, [35, 51, 48, 59][i]))
+          const candidate = snap(offset(p.pos, a + j, [62, 76, 55, 65][i]))
           if (
             p.near(candidate).some((b) => contact(box(candidate, a, 'suv'), b)) ||
             dist(candidate, p.pos) < 21 ||
@@ -98,7 +98,7 @@ export function patrol(
   }
   function update(player: Player, t: number, obstacles: Box[] = []) {
     h.grace -= step
-    if (player.c.impact > 4.2) offense(player)
+    if (!gps && player.c.impact > 4.2) offense(player)
     if (!h.level) return ''
     let near = 999
     for (let i = 0; i < units.length; i++) {

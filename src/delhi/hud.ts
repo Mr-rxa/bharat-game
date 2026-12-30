@@ -180,7 +180,12 @@ export function dashboard(
   const set = (id: string, s: string) => {
     if ($(id).textContent !== s) $(id).textContent = s
   }
-  function update(time: number, heat: number, canTake: boolean, cops: Point[]) {
+  function update(
+    time: number,
+    heat: number,
+    car: { held: boolean; unlocked: boolean } | undefined,
+    cops: Point[],
+  ) {
     units = cops
     const mobile =
       prefs.controls === 2 ||
@@ -218,7 +223,8 @@ export function dashboard(
     $('hud').classList.toggle('driving', !!player.ride())
     const active = $('hud').classList.contains('fighting')
     $('fight').hidden = !!job
-    set('fight', active ? h('Leave', 'छोड़ें') : h('Fight', 'लड़ाई') + (mobile ? '' : '  F'))
+    $('hud').classList.toggle('canEnter', !!(car ? car.unlocked || !car.held : player.nearest(pos) >= 0))
+    set('fight', active ? h('Holster', 'रखें') : h('Weapons', 'हथियार') + (mobile ? '' : '  F'))
     set('jobs', h('Events', 'इवेंट') + (mobile ? '' : '   J'))
     set('camera', (c.first ? '3P' : '1P') + (mobile ? '' : '   V'))
     set(
@@ -227,10 +233,12 @@ export function dashboard(
         ? Math.abs(c.speed) > 2
           ? h('Brake', 'ब्रेक')
           : h('Exit', 'उतरें')
-        : player.nearest(pos) >= 0
-          ? h('Ride', 'बैठें')
-          : canTake
+        : car
+          ? car.unlocked
             ? h('Take ride', 'गाड़ी लें')
+            : h('Stop driver', 'रोकें')
+          : player.nearest(pos) >= 0
+            ? h('Ride', 'बैठें')
             : h('Garage', 'गैराज'),
     )
     const capped = player.ride() && !$('hud').classList.contains('racing')
@@ -253,8 +261,8 @@ export function dashboard(
       set(
         'hint',
         h(
-          'WASD Move  •  X Strike  •  C Block  •  Q Weapon  •  Esc Pause',
-          'WASD चलें  •  X वार  •  C रोकें  •  Q हथियार  •  Esc मेन्यू',
+          'WASD Move  •  X Strike  •  C Block  •  1–5 / Q Weapon  •  E Ride  •  F Holster',
+          'WASD चलें  •  X वार  •  C रोकें  •  1–5 / Q हथियार  •  E गाड़ी  •  F रखें',
         ),
       )
     } else

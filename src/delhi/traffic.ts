@@ -6,6 +6,7 @@ import { dist, offset, delta, rng, step, type Point } from '../core/math'
 import { batch, Model, place, shade } from '../core/model'
 import { vehicle } from '../vehicles/design'
 import { crowd } from '../npc'
+export const trafficColors = ['#f0eee0', '#0a9663', '#d65432', '#394b61', '#39638b', '#1c3240']
 export const trafficKinds = ['sedan', 'auto', 'scooter', 'bike', 'jeep', 'suv'] as const
 export const trafficBox = (car: Point & { slot: number; yaw: number }) =>
   box(car, car.yaw, trafficKinds[car.slot % trafficKinds.length])
@@ -45,20 +46,36 @@ export function streetscape(scene: T.Scene, near: (p: Point) => Box[]) {
   )
   const cars = Array.from({ length: 26 }, (_, i) => ({
     hidden: false,
+    held: false,
+    unlocked: false,
     x: 9999,
     z: 9999,
     edge: edges[0],
     s: 0,
     yaw: 0,
     speed: 6,
+    spin: 0,
     cruise: 6 + random() * 5,
     wait: 0,
     life: 0,
     slot: i,
   }))
-  const meshes = ['#f0eee0', '#0a9663', '#d65432', '#394b61', '#39638b', '#1c3240'].map((c, i) =>
+  const meshes = trafficColors.map((c, i) =>
     batch(scene, vehicle(trafficKinds[i], c, false, true), cars.length),
   )
+  // The closest vehicles use the same geometry as the fleet, including wheel children.
+  // Keep two-wheel commuters on the lightweight mesh until the rider steps off.
+  const detailed = trafficKinds.map((kind, i) => {
+    const mesh = vehicle(kind, trafficColors[i])
+    mesh.traverse((o) => (o.castShadow = false))
+    return mesh
+  })
+  const close = cars.map((v) => {
+    const model = detailed[v.slot % trafficKinds.length].clone()
+    model.visible = false
+    scene.add(model)
+    return model
+  })
   const shadows = batch(scene, shade(3.42, 5.05), cars.length)
   for (const item of [...meshes, shadows]) {
     item.frustumCulled = false
@@ -91,6 +108,16 @@ export function streetscape(scene: T.Scene, near: (p: Point) => Box[]) {
       )
     }
     for (const car of cars) {
+      if (car.held) {
+        if (car.unlocked && dist(car, p) > 50) {
+          car.held = car.unlocked = false
+          car.x = car.z = 9999
+        } else {
+          car.speed = 0
+          continue
+        }
+      }
+      car.spin += (car.speed * step) / 0.35
       if (dist(car, p) > 160 || car.wait > 18) {
         const e = pick(p, car.life ? 83 : 19, 143)
         if (
@@ -134,7 +161,7 @@ export function streetscape(scene: T.Scene, near: (p: Point) => Box[]) {
       const brake =
         blocked(p) ||
         parked.some(blocked) ||
-        pedestrians.people.some(blocked) ||
+        pedestrians.people.some((n) => n.recover <= 0 && blocked(n)) ||
         cars.some((v) => v !== car && !v.hidden && blocked(v)) ||
         (poles.has(e) &&
           signal(e, t) !== 'green' &&
@@ -180,9 +207,20 @@ export function streetscape(scene: T.Scene, near: (p: Point) => Box[]) {
     const all = [...meshes, shadows, signals, bulbs, lines]
     for (const m of all) m.count = 0
     for (const v of cars) {
-      if (v.hidden || dist(p, v) > 120) continue
-      const m = meshes[v.slot % meshes.length]
-      place(m, m.count++, v.x, 0, v.z, v.yaw)
+      const d = dist(p, v),
+        idx = v.slot % meshes.length,
+        model = close[v.slot]
+      const twoWheels = idx === 2 || idx === 3
+      model.visible = !v.hidden && d < (model.visible ? 19 : 16) && (!twoWheels || v.held)
+      if (v.hidden || d > 120) continue
+      if (model.visible) {
+        model.position.set(v.x, 0, v.z)
+        model.rotation.y = v.yaw
+        for (const child of model.children) if (child.name === 'wheel') child.rotation.x = v.spin
+      } else {
+        const m = meshes[idx]
+        place(m, m.count++, v.x, 0, v.z, v.yaw)
+      }
       place(shadows, shadows.count++, v.x, 0.043, v.z, v.yaw)
     }
     for (const e of lights)

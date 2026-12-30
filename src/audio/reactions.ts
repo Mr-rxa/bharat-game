@@ -6,7 +6,17 @@ import fail from './fx2.mp3'
 import chase from './fx3.mp3'
 import type { Settings } from '../save'
 
-export const kinds = ['Crash', 'Victory', 'Failure', 'Chase'] as const
+export const kinds = [
+  'Crash',
+  'Victory',
+  'Failure',
+  'Chase',
+  'Start',
+  'First hit',
+  'Driver down',
+  'Nitro',
+  'Final gate',
+] as const
 const cues = [crash, win, fail, chase]
 import roast from './roast.mp3'
 import brave from './fearless.mp3'
@@ -80,7 +90,14 @@ export function reactions(settings: Settings, caption: (s: string) => void) {
   }
   function play(i: number, preview = false) {
     const now = performance.now()
-    if (!settings.reactions || (!preview && i === 0 && now - last < 3800)) return
+    if (
+      !settings.reactions ||
+      (!preview &&
+        ((i === 0 && now - last < 3800) ||
+          (i === 7 && now - last < 7000) ||
+          (i === 5 && now - last < 1900)))
+    )
+      return
     stop()
     last = now
     const alternate = !preview && i < 4 && next[i]++ % 2
@@ -92,7 +109,7 @@ export function reactions(settings: Settings, caption: (s: string) => void) {
           ? 6
           : alternate && (i === 0 || i === 3)
             ? 7
-            : i
+            : [0, 1, 2, 3, 4, 7, 1, 4, 3][i]
     const [src, hi, latin] = lines[variant]
     const own = settings.reactions === 2 && custom.urls.get(i)
     caption(own ? kinds[i] : settings.lang ? hi : latin)

@@ -1,6 +1,24 @@
 # Verification of BHARAT · Delhi Streets
 
-## Delhi graphics, cockpit and pedestrians
+## Mapped landmarks and free roam
+
+[Inner Circle](qa/InnerCircle.jpg) · [Rajiv Chowk Gate 2](qa/RajivChowk.jpg) · [Driver encounter](qa/Driver.jpg)
+
+Linux Chromium used software rendering. The touch profile emulates phone inputs. These checks do not measure frame rates, thermals or controls on physical phones.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` and `npm audit` | All 20 unit tests passed and the dependency audit reported zero vulnerabilities. |
+| `npm run build` | Strict TypeScript and Vite passed. The production file list totalled 3,573,961 bytes. The largest JS chunk was 567.36 kB before compression. |
+| `npm run offline` | The 4,451,492-byte single document opened over local HTTP. No further HTTP resources were requested on entry. Slot 5 selected the paint carbine and the soundboard contained nine events. No browser errors were recorded. |
+| `node tests/delhi-soak.mjs` | [20 samples](qa/streets-soak.json) across 600 simulated seconds. Peak 116 draw calls and 139,364 triangles in the main view. Maximum traffic wait about 18 seconds. Collected heap grew by 134,284 bytes from the sample at 330 seconds to the last sample. No errors. |
+| `node tests/patrol.mjs` | A red light deducted ₹150, with no wanted level or dispatched cars. An obstructed police unit requested 19 routes in 600 steps. |
+| Phone interaction | The free-roam scenario passed with touch input. No attackers after equipping or missing. A hit engaged one pedestrian and triggered a pursuit. A neutral driver waited, five carbine shots won the encounter and boarding worked during pursuit. The landscape pass exposed a jump button overlap, fixed by moving Jump lower. |
+| Street review | Staged camera checks at Gates 2, 4 and 7. After clearing a stall from Gate 2, checked Gates 2 and 7 again. Both signs were visible and readable. The screenshot with a red attack ring shows the detailed sedan before boarding. |
+
+The test fixture stages a pedestrian and a sedan at known coordinates. Movement, attacks, damage, wanted state, retaliation and boarding use the game code. The UI tests run with `npm run e2e` in both phone and desktop profiles. The steering and multi-touch case runs only on the phone profile. See the pull request checks for the complete suite on the submitted revision.
+
+## Earlier release with cockpit and pedestrians
 
 [Inner Circle](qa/InnerCircle.jpg) · [Inside the car](qa/Cockpit.jpg) · [Portrait](qa/PortraitDrive.jpg) · [Prior release](qa/Delhi.jpg)
 

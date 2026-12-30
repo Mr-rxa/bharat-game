@@ -15,7 +15,7 @@ The lockfile pins dependencies. The production build includes the runtime depend
 
 ## Delhi Streets
 
-The [map database](src/delhi/streets.json) is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This attribution and database license apply to the map data. The game provides an external link to Google Maps. No Google imagery or map tiles are redistributed.
+The [road and footprint database](src/delhi/streets.json) and [places database](src/delhi/places.json) are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This attribution and database license apply to the map data. The game provides an external link to Google Maps. No Google imagery or map tiles are redistributed.
 
 The projection centres on 28.63286 N, 77.21949 E. Local x is metres east at 97,700 metres per degree. Local z is metres south at 110,800 metres per degree. The converter clips an XML extract to the district, rounds the geometry, approximates lane widths and missing heights, clears road corridors and retains exterior building outlines. It discards contributor details. To update the map, obtain OSM API 0.6 XML for 77.204,28.621,77.229,28.645 in west, south, east, north order. With Python 3 and Shapely 2 installed, run `python scripts/delhi.py extract.osm`. The original extract changes over time.
 
@@ -46,3 +46,9 @@ The default 18+ mode includes the following existing voice recordings, both mark
 - [Asphalt 02](https://polyhaven.com/a/asphalt_02) and [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) are [Poly Haven CC0 assets](https://polyhaven.com/license). The game uses a reduced greyscale diffuse map for road detail and the upper hemisphere of the panorama for clouds and vehicle reflections. Both are local WebP files.
 - The eight fictional shopfronts and neem canopy were created with OpenAI image generation and encoded as WebP for the game. The panorama comes from a different location. The storefronts and foliage do not document specific premises or trees.
 - The vehicle shells, trim, lamps, dashboard, instruments and articulated pedestrian geometry were built in code for BHARAT.
+
+## Street details and event sounds
+
+- [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2) and [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) come from Poly Haven under [CC0](https://polyhaven.com/license). The game ships reduced WebP versions for sidewalks, park surfaces and façades.
+- Building names and heights, business names, numbered Metro entrances and flagpole location come from the OpenStreetMap extract credited above. Map labels may be outdated. Signage, shutters, upper floors, railings and Metro entrance structures are drawn or modelled for the game. Some shop windows reuse portions of the earlier fictional shopfronts.
+- The [Delivery Kalesh](https://deliverykalesh.in/) dialogue panel inspired the event-specific clip slots. No audio was taken from the site. The new slots reuse the credited recordings or play a local user recording.

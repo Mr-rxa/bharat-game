@@ -1,0 +1,182 @@
+[
+  {
+    "seconds": 30,
+    "heap": 31092980,
+    "geometries": 97,
+    "textures": 17,
+    "calls": 91,
+    "triangles": 131590,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 60,
+    "heap": 31375256,
+    "geometries": 137,
+    "textures": 26,
+    "calls": 116,
+    "triangles": 135658,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 90,
+    "heap": 31462816,
+    "geometries": 143,
+    "textures": 26,
+    "calls": 83,
+    "triangles": 108470,
+    "max": 13.616666666666923
+  },
+  {
+    "seconds": 120,
+    "heap": 31586080,
+    "geometries": 159,
+    "textures": 26,
+    "calls": 76,
+    "triangles": 103908,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 150,
+    "heap": 31634812,
+    "geometries": 171,
+    "textures": 26,
+    "calls": 72,
+    "triangles": 79994,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 180,
+    "heap": 31724560,
+    "geometries": 185,
+    "textures": 26,
+    "calls": 75,
+    "triangles": 87898,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 210,
+    "heap": 31767208,
+    "geometries": 204,
+    "textures": 26,
+    "calls": 64,
+    "triangles": 98758,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 240,
+    "heap": 31835592,
+    "geometries": 216,
+    "textures": 26,
+    "calls": 57,
+    "triangles": 55036,
+    "max": 12.816666666666883
+  },
+  {
+    "seconds": 270,
+    "heap": 31886756,
+    "geometries": 238,
+    "textures": 26,
+    "calls": 70,
+    "triangles": 88570,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 300,
+    "heap": 32022104,
+    "geometries": 258,
+    "textures": 30,
+    "calls": 92,
+    "triangles": 107432,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 330,
+    "heap": 32079020,
+    "geometries": 264,
+    "textures": 30,
+    "calls": 71,
+    "triangles": 88970,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 360,
+    "heap": 32115456,
+    "geometries": 264,
+    "textures": 30,
+    "calls": 85,
+    "triangles": 134584,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 390,
+    "heap": 32138756,
+    "geometries": 269,
+    "textures": 30,
+    "calls": 104,
+    "triangles": 139364,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 420,
+    "heap": 32144776,
+    "geometries": 269,
+    "textures": 30,
+    "calls": 111,
+    "triangles": 108046,
+    "max": 12.883333333333553
+  },
+  {
+    "seconds": 450,
+    "heap": 32148980,
+    "geometries": 271,
+    "textures": 30,
+    "calls": 81,
+    "triangles": 112874,
+    "max": 13.90000000000027
+  },
+  {
+    "seconds": 480,
+    "heap": 32151980,
+    "geometries": 272,
+    "textures": 30,
+    "calls": 72,
+    "triangles": 86780,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 510,
+    "heap": 32159528,
+    "geometries": 274,
+    "textures": 30,
+    "calls": 75,
+    "triangles": 92708,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 540,
+    "heap": 32183100,
+    "geometries": 281,
+    "textures": 30,
+    "calls": 70,
+    "triangles": 98252,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 570,
+    "heap": 32208476,
+    "geometries": 284,
+    "textures": 30,
+    "calls": 66,
+    "triangles": 80916,
+    "max": 18.00000000000026
+  },
+  {
+    "seconds": 600,
+    "heap": 32213304,
+    "geometries": 285,
+    "textures": 30,
+    "calls": 70,
+    "triangles": 88880,
+    "max": 18.00000000000026
+  }
+]

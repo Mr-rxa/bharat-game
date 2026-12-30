@@ -52,12 +52,15 @@ test('HUD focus, paused rotation, race hints, contact damage and a persistent re
     place()
     p.ride().state.speed = 16
     d.tick()
+    const heat = d.police.h.level
+    d.police.offense(p)
     const units = d.police.units.filter((u) => u.group.visible)
     const approaches = units.map((u) =>
       Math.sign((u.p.x - p.pos.x) * Math.sin(p.c.heading) + (u.p.z - p.pos.z) * Math.cos(p.c.heading)),
     )
-    return { low, wear: p.ride().state.wear, approaches }
+    return { heat, low, wear: p.ride().state.wear, approaches }
   })
+  expect(result.heat).toBe(0)
   expect(result.low).toBeLessThan(0.1)
   expect(result.wear).toBeGreaterThan(1)
   expect(result.approaches).toEqual(expect.arrayContaining([-1, 1]))

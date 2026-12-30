@@ -22,6 +22,9 @@ export function crowd(
       scale: 0.9 + 0.27 * rand(),
       phase: i * 2.4,
       facing: 0,
+      engaged: false,
+      recover: 0,
+      punch: 0,
       pace: 0,
       yieldTime: 0,
       jump: 0,
@@ -81,6 +84,12 @@ export function crowd(
   }
   function update(p: Point, speed: number, others: Point[], obstacles: Box[] = []) {
     for (const [i, n] of people.entries()) {
+      if (n.engaged) continue
+      if (n.recover > 0) {
+        n.recover -= step
+        if (n.recover > 0) continue
+        n.path = undefined
+      }
       if (footpaths && (!n.path || dist(n, p) > 103)) {
         n.path = footpaths(i, p)
         n.travel = (rand() * 2 - 1) * n.path.reach
@@ -193,7 +202,7 @@ export function crowd(
     all.forEach((o) => (o.count = 0))
     people.forEach((n, i) => {
       const d = dist(p, n)
-      if (d > 54) return
+      if (n.recover > 0 || d > 54) return
       const phase = n.path ? n.phase : t * n.speed * 5 + i
       const stride = n.path ? clamp(n.pace / n.speed, 0, 1) : 1
       const y = n.path ? 0 : Math.sin((clamp(1 - n.jump, 0, 0.48) * Math.PI) / 0.48) * 0.61
@@ -221,7 +230,12 @@ export function crowd(
         dummy.rotation.x += kneeBend
         dummy.updateMatrix()
         calves.setMatrixAt(calves.count++, dummy.matrix)
-        dummy.rotation.set(-swing * 0.89 - n.yieldTime, a, 0.062 * k, 'YXZ')
+        dummy.rotation.set(
+          n.engaged ? (k < 0 ? n.punch : -1.03) : -swing * 0.89 - n.yieldTime,
+          a,
+          0.062 * k,
+          'YXZ',
+        )
         dummy.position.set(n.x + ca * 0.211 * k * s, bob + 1.321 * s, n.z - sa * 0.211 * k * s)
         dummy.updateMatrix()
         arm.setMatrixAt(arm.count++, dummy.matrix)

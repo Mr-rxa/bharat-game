@@ -93,7 +93,9 @@ export function duel(
   }
   function tick() {
     if (!state.active) return
+    const countdown = state.time <= 0
     state.time += step
+    if (countdown && state.time > 0) fx.play(4)
     const prior = { s: state.s, edge: state.edge, angle: rival.rotation.y }
     const e = lap[state.edge]
     if (state.time > 0) {
@@ -112,6 +114,7 @@ export function duel(
           finish(true)
           return
         }
+        if (state.gate === gates.length - 1) fx.play(8)
         game.mark(gates[state.gate])
         audio.ui()
       }
