@@ -1,3 +1,4 @@
+import { clearRoad, verge, poles } from './roads'
 import * as T from 'three'
 import { paint, Model, batch, place, shade } from '../core/model'
 import { dist, offset, rng, type Wall, type Point, TAU } from '../core/math'
@@ -52,6 +53,11 @@ export function terrain(c: CanvasRenderingContext2D, radar = false) {
 }
 
 export function buildCity(scene: T.Scene) {
+  const fixtures: Wall[] = []
+  function solid(p: Point, w: number, d = w, a = 0) {
+    fixtures.push({ x: p.x, z: p.z, w, d, a, h: 2.5 })
+  }
+  for (const p of poles.values()) solid(p, 0.26)
   const walls: Wall[] = [],
     rand = rng(1729)
   const ground = new T.Mesh(
@@ -164,7 +170,11 @@ export function buildCity(scene: T.Scene) {
         if (cp && len > 3)
           for (let b = 0; b < 2; b++) {
             const t = (k + b * 0.5) / count
-            place(columns, columns.count++, x + dx * t + nx * 2.18, 0, z + dz * t + nz * 2.18, a)
+            const q = { x: x + dx * t + nx * 2.18, z: z + dz * t + nz * 2.18 }
+            if (clearRoad(q, 0.75)) {
+              solid(q, 0.71)
+              place(columns, columns.count++, q.x, 0, q.z, a)
+            }
           }
         if (len > 5 && rand() > 0.5)
           place(machine, machine.count++, x + dx * l + nx * 0.31, 6.22, z + dz * l + nz * 0.31, a)
@@ -199,29 +209,66 @@ export function buildCity(scene: T.Scene) {
   const trees = [0, 1, 2].map((i) => {
     const model = new Model().cyl('#70523d', 0, 2.65, 0, 0.36, 5.3, 0.18, 7)
     for (const s of [-1, 1]) model.cyl('#704934', 0.75 * s, 4, 0, 0.16, 3.6, 0.11, 6, -s * 0.5)
-    for (let j = 0; j < 16; j++) {
-      const a = j * 2.39,
-        r = rand() * 3.5
-      model.orb(
-        ['#234940', '#476237', '#618443', '#83974a', '#3b6c4b'][(j + i) % 5],
-        r * Math.cos(a),
-        8 - r * 0.62 + rand() * 1.4,
-        r * Math.sin(a),
-        1.5 + rand() * 1.45,
-        1.44 + rand(),
-        1.45 + rand(),
+    for (let j = 0; j < 6; j++) {
+      const a = j * 2.4 + i
+      model.cyl(
+        '#56402b',
+        Math.cos(a) * 1.2,
+        5 + rand(),
+        Math.sin(a) * 1.2,
+        0.107,
+        3,
+        0.036,
+        6,
+        -0.9 * Math.cos(a),
+        0.9 * Math.sin(a),
       )
     }
     return pool(model.mesh(), 4000)
   })
+  // Crossed, cut-out branch clusters keep fine leaf silhouettes in a single batch.
+  const leafMap = paint(512, 512, (c) => {
+    const r = rng(808)
+    for (let j = 0; j < 156; j++) {
+      const a = j * 2.399,
+        radius = Math.sqrt(r()) * 191,
+        x = 256 + radius * Math.cos(a),
+        y = 254 + radius * Math.sin(a)
+      const tone = Math.floor(1.3 + 2 * r() + (250 - y) / 154)
+      for (let k = 0; k < 120; k++) {
+        const t = r() * TAU,
+          d = r() ** 0.6 * 55
+        const py = y + Math.sin(t) * d * 0.81
+        const shade = Math.min(5, Math.max(0, Math.floor(tone + (y - py) / 35 + r() * 1.35)))
+        c.fillStyle = ['#1d3020', '#254426', '#365d2a', '#52752f', '#819b42', '#b1bc61'][shade]
+        c.beginPath()
+        c.ellipse(x + d * Math.cos(t), py, 3 + r() * 6, 2 + r() * 3, t, 0, TAU)
+        c.fill()
+      }
+    }
+  })
+  const leafMat = new T.MeshLambertMaterial({
+    map: leafMap,
+    alphaTest: 0.42,
+    side: T.DoubleSide,
+    emissiveMap: leafMap,
+    emissive: 0x414033,
+  })
+  const crowns = pool(new T.Mesh(new T.PlaneGeometry(10, 7.9), leafMat), 36000)
+  crowns.userData.distance = 165
+  crowns.castShadow = true
   for (const tree of trees) tree.userData.distance = 161
   columns.userData.distance = arch.userData.distance = 126
   const dark = pool(shade(10, 9), 11500)
   function tree(p: Point) {
+    if (!clearRoad(p, 2.45)) return
     const o = trees[Math.floor(rand() * trees.length)],
       s = 0.67 + rand() * 0.66
+    solid(p, 0.63 * s)
     place(o, o.count++, p.x, 0, p.z, rand() * 6, s)
     place(dark, dark.count++, p.x, 0.03, p.z, 0, s)
+    for (let j = 0; j < 3; j++)
+      place(crowns, crowns.count++, p.x, 7.4 * s, p.z, p.x + (j * Math.PI) / 3, s)
   }
   for (let i = 0; i < 110; i++) {
     const a = i * 2.4,
@@ -236,6 +283,7 @@ export function buildCity(scene: T.Scene) {
     const rot = angle - Math.PI / 2
     const draw = (obj: T.InstancedMesh, p: Point, side: number, y: number, l: number) => {
       const q = offset(p, angle + Math.PI / 2, side)
+      if (obj === curb && !clearRoad(q, -0.06)) return
       placeLong(obj, q.x, y, q.z, rot, l)
     }
     const count = Math.ceil(len / 4)
@@ -255,7 +303,10 @@ export function buildCity(scene: T.Scene) {
         if (rand() > 0.49) tree(offset(m, angle + Math.PI / 2, side * (w / 2 + 3 + rand() * 2)))
         if (rand() > 0.68) {
           const q = offset(a, angle + Math.PI / 2, side * (w / 2 + 0.93))
-          place(lamp, lamp.count++, q.x, 0, q.z, angle - (side * Math.PI) / 2)
+          if (clearRoad(q, 0.52)) {
+            solid(q, 0.27)
+            place(lamp, lamp.count++, q.x, 0, q.z, angle - (side * Math.PI) / 2)
+          }
         }
       }
     }
@@ -302,7 +353,8 @@ export function buildCity(scene: T.Scene) {
   for (let i = 0; i < 352; i++) {
     if (i % 44 < 5) continue
     const ang = (i * TAU) / 352
-    place(fence, fence.count++, 19 + Math.sin(ang) * 110, 0, 9 + Math.cos(ang) * 110, ang)
+    if (clearRoad({ x: 19 + Math.sin(ang) * 110, z: 9 + Math.cos(ang) * 110 }, 1.12))
+      place(fence, fence.count++, 19 + Math.sin(ang) * 110, 0, 9 + Math.cos(ang) * 110, ang)
   }
   const flag = new Model().cyl('#ddd6c0', 19, 24, 9, 0.26, 48, 0.14)
   for (const [i, col] of ['#ed8328', '#fff7ee', '#208345'].entries())
@@ -332,7 +384,10 @@ export function buildCity(scene: T.Scene) {
     const frame = new Model()
     for (const s of [-2, 2]) frame.cyl('#565865', s, 1.47, 0, 0.08, 2.95)
     group.add(frame.mesh())
-    group.position.set(x, 0, z)
+    const q = verge({ x, z }, 2.65)
+    if (!q) return
+    for (const side of [-2, 2]) solid(offset(q, a + Math.PI / 2, side), 0.19)
+    group.position.set(q.x, 0, q.z)
     group.rotation.y = a
     scene.add(group)
   }
@@ -370,7 +425,8 @@ export function buildCity(scene: T.Scene) {
       r = k % 3 === 0 ? 142 : 139
     if (k % 7 > 2) continue
     const p = { x: 19 + Math.sin(a) * r, z: 9 + Math.cos(a) * r }
-    if (edges.some((e) => dist(e.a, p) < e.w / 2 + 2)) continue
+    if (!clearRoad(p, 2.42)) continue
+    solid(p, 3.03, 1.55, a)
     const o = stalls[k % 3]
     place(o, o.count++, p.x, 0, p.z, a + Math.PI)
     place(dark, dark.count++, p.x, 0.03, p.z, a, 0.58)
@@ -380,5 +436,5 @@ export function buildCity(scene: T.Scene) {
   billboard(-121, 34, Math.PI, 'मेट्रो', 'METRO     ↘', '#a33029')
   billboard(-66, -113, 0, 'राजीव चौक', 'METRO     ↘', '#ad3128')
   billboard(142, 79, Math.PI, 'बाहरी वृत्त', 'OUTER CIRCLE   ↑', '#105f59')
-  return { ground, walls }
+  return { ground, walls, fixtures }
 }

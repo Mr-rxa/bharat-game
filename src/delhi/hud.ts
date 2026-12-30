@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { limit } from './roads'
 import { terrain } from './world'
 import { nearest, pathLength, route, spots, type Node } from './network'
 import { type Player } from '../player/controller'
@@ -232,13 +233,16 @@ export function dashboard(
             ? h('Take ride', 'गाड़ी लें')
             : h('Garage', 'गैराज'),
     )
+    const capped = player.ride() && !$('hud').classList.contains('racing')
+    $('speed').classList.toggle('over', !!capped && Math.abs(c.speed) * 3.6 > limit)
     set(
       'speed',
       player.ride()
         ? Math.round(Math.abs(c.speed) * 3.6) +
             ' km/h  ·  ' +
             Math.round(100 - player.ride().state.wear) +
-            '% ♥'
+            '% ♥' +
+            (capped ? '   ·   ' + h('Limit ', 'सीमा ') + limit : '')
         : '',
     )
     set('jump', player.ride() ? h('Drift', 'ड्रिफ्ट') : h('Jump', 'कूदें'))
@@ -249,16 +253,16 @@ export function dashboard(
       set(
         'hint',
         h(
-          'WASD  Move    •    X  Strike    •    C  Block    •    Q  Switch weapon',
-          'WASD चलें  •  X वार  •  C रोकें  •  Q हथियार',
+          'WASD Move  •  X Strike  •  C Block  •  Q Weapon  •  Esc Pause',
+          'WASD चलें  •  X वार  •  C रोकें  •  Q हथियार  •  Esc मेन्यू',
         ),
       )
     } else
       set(
         'hint',
         h(
-          'WASD  Move    •    E  Exit / Ride    •    Space  Drift    •    N  Nitro    •    G  Garage',
-          'WASD चलें   •   E गाड़ी   •   M नक्शा   •   Space ड्रिफ्ट   •   Esc मेन्यू',
+          'WASD Move  •  E Ride  •  Space Drift / Jump  •  N Nitro  •  G Garage  •  M Map  •  Esc Pause',
+          'WASD चलें  •  E गाड़ी  •  Space ड्रिफ्ट / कूदें  •  N नाइट्रो  •  G गैराज  •  M नक्शा  •  Esc मेन्यू',
         ),
       )
   }

@@ -1,11 +1,12 @@
 import { clamp, step, delta } from '../core/math'
 import type { Kind } from './design'
 export const tuning = {
-  scooter: [18, 8.3, 2.5, 9],
-  auto: [15, 6.3, 1.97, 6.6],
-  suv: [25, 8.7, 1.49, 5.4],
-  sedan: [32, 10.6, 1.73, 6.5],
-  jeep: [23, 11.2, 1.95, 8.2],
+  bike: [46, 13.6, 2.28, 9.6],
+  scooter: [22, 8.3, 2.5, 9],
+  auto: [18, 6.3, 1.97, 6.6],
+  suv: [32, 8.7, 1.49, 5.4],
+  sedan: [39, 10.6, 1.73, 6.5],
+  jeep: [31, 11.2, 1.95, 8.2],
 }
 export function motor(kind: Kind, heading: number) {
   return { kind, heading, travel: heading, speed: 0, wear: 0, spring: 0, velocity: 0, tilt: 0 }
@@ -38,7 +39,7 @@ export function drive(
     (slide ? 0.245 : 1) *
     (1 - 0.46 * rain) *
     (1 + 0.15 * level)
-  m.tilt += (swing * v * (m.kind === 'scooter' ? 0.028 : -0.006) - m.tilt) * step * 7
+  m.tilt += (swing * v * (m.kind === 'scooter' || m.kind === 'bike' ? 0.028 : -0.006) - m.tilt) * step * 7
   m.velocity += ((rough - m.spring) * 133 - m.velocity * 12) * step
   m.spring += m.velocity * step
 }

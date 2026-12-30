@@ -6,7 +6,7 @@ import './ui/base.css'
 import * as T from 'three'
 import { traffic } from './traffic'
 import { crowd } from './npc'
-import { crash } from './vehicles/drive'
+import { box } from './core/contact'
 import { dist, step, cast, offset } from './core/math'
 import { detailRange } from './core/model'
 import { district } from './world/district'
@@ -53,7 +53,6 @@ export async function start(
   const hi = hud.hi
   const fx = reactions(settings, (s) => hud.notify(s, 2.5))
   let time = 0,
-    cooldown = 0,
     playing = false,
     lastSave = 0,
     started = false
@@ -73,9 +72,13 @@ export async function start(
     renderer.shadowMap.needsUpdate = true
     c.level = state.level
     audio.volume()
+    if (!playing && document.getElementById('hud')?.hidden) renderer.render(scene, camera)
   }
   apply()
-  window.onresize = apply
+  window.onresize = () => {
+    keys.release()
+    apply()
+  }
   function save() {
     lastSave = time
     return write(key, snapshot(player, state, time))
@@ -179,20 +182,14 @@ export async function start(
   function tick() {
     if (!playing) return
     const k = keys.read()
-    player.move(k.up, k.side, k.fast, k.jump, monsoon(time))
+    player.move(k.up, k.side, k.fast, k.jump, monsoon(time), [
+      ...road.cars.map((v, i) => box(v, v.a + (v.dir * Math.PI) / 2, (i % 5) % 2 ? 'auto' : 'suv')),
+      ...police.boxes(),
+    ])
     time += step
-    cooldown -= step
+
     road.step(time, [pos, ...player.rides.map((r) => r.p)])
     npc.update(pos, c.speed, road.cars)
-    if (player.ride() && cooldown < 0) {
-      for (const v of road.cars)
-        if (dist(pos, v) < 2.17 && Math.abs(c.speed) > 2) {
-          crash(player.ride().state, Math.abs(c.speed))
-          c.impact = Math.abs(c.speed)
-          cooldown = 1
-          break
-        }
-    }
     if (c.impact) {
       audio.hit()
       fx.play(0)

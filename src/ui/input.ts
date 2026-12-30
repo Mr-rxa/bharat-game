@@ -52,7 +52,16 @@ export function input(
     stick = look = -1
     nub.style.transform = ''
   }
+  $('hud').addEventListener(
+    'click',
+    (event) => {
+      if (event.target instanceof Element) event.target.closest('button')?.blur()
+    },
+    true,
+  )
   window.onkeydown = (e) => {
+    if (active() && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code))
+      e.preventDefault()
     if (e.repeat) return
     if (e.code === 'Escape' || e.code === 'KeyP') {
       menu()
@@ -87,7 +96,9 @@ export function input(
     lastX = e.clientX
     lastY = e.clientY
   }
-  canvas.onlostpointercapture = () => (look = -1)
+  canvas.onlostpointercapture = (e) => {
+    if (e.pointerId === look) look = -1
+  }
   const drag = (e: PointerEvent) => {
     if (stick !== e.pointerId) return
     const rect = pad.getBoundingClientRect()
@@ -101,7 +112,8 @@ export function input(
     drag(e)
   }
   pad.onpointermove = drag
-  pad.onlostpointercapture = () => {
+  pad.onlostpointercapture = (e) => {
+    if (e.pointerId !== stick) return
     stick = -1
     dx = dy = 0
     nub.style.transform = ''
@@ -111,10 +123,12 @@ export function input(
       k = id === 'jump' ? 'Space' : 'ShiftLeft'
     button.onpointerdown = (e) => {
       button.setPointerCapture(e.pointerId)
-      keys.add(k)
+      fingers.set(e.pointerId, k)
       if (id === 'boost' && player.ride()) horn()
     }
-    button.onlostpointercapture = () => keys.delete(k)
+    button.onlostpointercapture = button.onpointercancel = (e) => {
+      fingers.delete(e.pointerId)
+    }
   }
   const interact = $('interact')
   let braking = false
@@ -153,7 +167,7 @@ export function input(
       fire: down('KeyX'),
       guard: down('KeyC'),
       fast: !!on('ShiftLeft', 'ShiftRight'),
-      jump: keys.has('Space'),
+      jump: down('Space'),
     }
   }
   return { read, release }

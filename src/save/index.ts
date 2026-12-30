@@ -7,7 +7,7 @@ export const defaults = () => ({
   quality: 1,
   controls: 0,
   music: true,
-  reactions: 1,
+  reactions: 2,
   sensitivity: 50,
 })
 export type Settings = ReturnType<typeof defaults>

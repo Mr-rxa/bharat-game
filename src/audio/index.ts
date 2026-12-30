@@ -70,7 +70,7 @@ export function sound(settings: Settings) {
     if (!ac) return
     const t = ac.currentTime
     rev.gain.setTargetAtTime(kind < 0 ? 0 : 0.105, t, 0.07)
-    engine.frequency.setTargetAtTime([77, 56, 36, 44, 31][kind] + Math.abs(speed) * 4 || 48, t, 0.07)
+    engine.frequency.setTargetAtTime([77, 56, 36, 44, 31, 68][kind] + Math.abs(speed) * 4 || 48, t, 0.07)
     water.gain.setTargetAtTime(0.19 * rain, t, 0.09)
     people.gain.setTargetAtTime(0.04 + near * 0.012, t, 0.14)
     if (heat && t > lastSiren) {

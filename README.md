@@ -2,6 +2,8 @@
 
 [Play in your browser](https://mr-rxa.github.io/bharat-game/)
 
+**18+ audio is enabled on first launch.** Choose Settings → Meme reactions → Clean or Off before playing to avoid strong language. Existing choices are preserved.
+
 ![Dilli LX on Inner Circle at sunset](docs/qa/Delhi.jpg)
 
 Choose **Play Delhi** to start free roam in Connaught Place. New players start in a Dilli LX sedan. Your previous vehicle selection carries over. Try **Fight** immediately, open **Events → Ring duel** or use **Events → Change ride** for the garage. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
@@ -24,6 +26,18 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 | Horn | H | Tap the speed readout |
 | Menu | Esc or P | Pause |
 
+**Choose a ride.** The garage now offers the Deccan 350 motorcycle alongside the City scooter, Delhi auto, Dilli LX sedan, Highway SUV and Aravali 4×4. These are original models with distinct dimensions, acceleration, turning and grip. Wear survives reloading. Repair all costs ₹100 and restores the entire fleet. The speed display shows the arcade speed limit and turns red when you exceed it.
+
+**Road rules.** These are game rules and fictional prices. Ring duel runs on a closed circuit and is exempt.
+
+| Violation | In-game fine, capped by available cash |
+| --- | --- |
+| Crossing a red stop line in the direction controlled by the light | ₹150 |
+| Driving against a marked one-way direction for 1.5 seconds | ₹100 |
+| Exceeding 70 km/h for two seconds | ₹75 |
+
+[Patrols](docs/qa/Patrol.jpg) can approach from in front and behind. Higher wanted levels can bring two additional SUVs from side roads. Break contact for five seconds after the initial chase to escape.
+
 **Explore.** Tap a road on the large map to set a waypoint. Follow the gold chevrons. The external Google Street View link uses the simulated position and camera bearing. Imagery availability varies. No Google imagery is embedded. The game does not request your physical location.
 
 **Earn cash.** Discover marked destinations for ₹75 each after your starting point. Chain a drift for more than six metres and straighten out without crashing to bank a bonus. Take a slow traffic vehicle on foot with E when no parked ride is closer. Patrols will chase you. Keep moving until you lose them.
@@ -34,7 +48,7 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 
 **Other events.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
 
-**Sound.** The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. The supplied reading contains no explicit dialogue. Choose files you have rights to, up to 2 MB. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
+**Sound.** The 18+ mode mixes two English reactions with strong language into crash and defeat events. The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. Clean uses the Hindi recordings and leaves out the English profanity. Choose files you have rights to, up to 2 MB. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
 
 ## Monsoon Circle story
 
@@ -82,6 +96,7 @@ npm run e2e
 npm run smoke
 npm run soak
 node tests/delhi-soak.mjs
+node tests/patrol.mjs
 npm run preview
 ```
 

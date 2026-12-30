@@ -6,6 +6,7 @@ const files = new Map()
 for (const name of ['index.html', ...readdirSync('dist/assets').map((f) => 'assets/' + f)]) {
   const body = readFileSync('dist/' + name)
   assert(!body.includes('__bharat') && !body.includes('__delhi'))
+  if (name.endsWith('.js')) assert(body.length < 1000000, name)
   files.set('/bharat-game/' + name, body)
 }
 const raw = [...files.values()].reduce((a, b) => a + b.length, 0)
@@ -25,7 +26,13 @@ const server = createServer((req, res) => {
       ? 'text/html;charset=utf-8'
       : path.endsWith('.js')
         ? 'text/javascript'
-        : 'text/css',
+        : path.endsWith('.mp3')
+          ? 'audio/mpeg'
+          : path.endsWith('.webp')
+            ? 'image/webp'
+            : path.endsWith('.wasm')
+              ? 'application/wasm'
+              : 'text/css',
   )
   res.end(body)
 })
@@ -48,6 +55,12 @@ try {
   await page.screenshot({ path: 'test-results/landscape.jpg', quality: 91, timeout: 60000 })
   assert.equal(await page.evaluate(() => typeof window.__bharat), 'undefined')
   assert.equal(await page.locator('#destination').innerText(), 'Inner Circle')
+  assert.deepEqual(errors, [])
+  const resources = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name))
+  assert(!resources.some((url) => url.endsWith('.wasm')))
+  await page.goto('http://127.0.0.1:4176/bharat-game/')
+  await page.locator('#classic').tap()
+  await page.locator('#hud').waitFor({ timeout: 60000 })
   assert.deepEqual(errors, [])
   console.log({ rawBytes: raw, productionDebug: false, errors })
 } finally {

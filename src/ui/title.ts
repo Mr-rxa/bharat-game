@@ -1,5 +1,5 @@
 import './title.css'
-import cover from '../delhi/cover.webp?inline'
+import cover from '../delhi/cover.webp'
 import { dialogs } from './dialogs'
 import { initial } from '../missions/story'
 import { Settings, key, load, write } from '../save'
@@ -31,7 +31,7 @@ const logo = `<svg class="word" viewBox="0 0 630 148" fill="currentColor" fill-r
 export function title(
   prefs: Settings,
   audio: ReturnType<typeof sound>,
-  launch: (resume: boolean, city: boolean) => void,
+  launch: (resume: boolean, city: boolean) => Promise<void>,
 ) {
   const saved = load()
   $('ui').innerHTML =
@@ -41,14 +41,39 @@ export function title(
   const h = (en: string, hi: string) => (prefs.lang ? hi : en)
   let prevVol = prefs.volume || 55,
     loading = false
-  function start(resume: boolean, city = true) {
+  async function start(resume: boolean, city = true) {
     if (loading) return
     loading = true
-    audio.start()
-    audio.ui()
-    $('mainMenu').classList.add('loading')
-    $('play').innerHTML = '<i></i>' + h('Loading', 'लोड हो रहा है')
-    launch(resume, city)
+    let timer = 0
+    try {
+      audio.start()
+      audio.ui()
+      $('mainMenu').classList.add('loading')
+      $('play').innerHTML = '<i></i>' + h('Loading', 'लोड हो रहा है')
+      await Promise.race([
+        launch(resume, city),
+        new Promise<never>((_, fail) => {
+          timer = window.setTimeout(() => fail(new Error('Loading timed out')), 45000)
+        }),
+      ])
+    } catch (error) {
+      console.warn('BHARAT startup failed', error)
+      // A partial launch can leave a canvas and event handlers. Retry in a fresh document.
+      $('ui').innerHTML =
+        '<div id="overlay"><section class="dialog" role="alert"><h1>' +
+        h('Could not start the game', 'गेम शुरू नहीं हुआ') +
+        '</h1><p>' +
+        h(
+          'Check your connection and enable WebGL 2 or hardware acceleration.',
+          'इंटरनेट कनेक्शन और WebGL 2 की जाँच करें।',
+        ) +
+        '</p><button class="primary" id="retry">' +
+        h('Reload and retry', 'फिर कोशिश करें') +
+        '</button></section></div>'
+      $('retry').onclick = () => location.reload()
+    } finally {
+      clearTimeout(timer)
+    }
   }
   function apply() {
     audio.volume()
@@ -78,7 +103,11 @@ export function title(
  <button id="classic">${icon('book')}${saved ? h('Continue Story', 'कहानी जारी रखें') : h('Monsoon Circle  ·  Story', 'मानसून सर्कल  ·  कहानी')}</button>
  ${saved ? '<button id="fresh">' + h('Restart Story', 'नई कहानी') + '</button>' : ''}
  <div class="minor"><button id="settings">${icon('gear')}${h('Settings', 'सेटिंग्स')}</button><i></i><button id="help">${icon('book')}${h('How to Play', 'कैसे खेलें')}</button></div></div>`
-    $('location').innerHTML = icon('pin') + h('NEW DELHI, INDIA', 'नई दिल्ली, भारत')
+    $('location').innerHTML =
+      icon('pin') +
+      (prefs.reactions === 2
+        ? h('18+  ·  STRONG LANGUAGE', '18+  ·  गाली-गलौज')
+        : h('NEW DELHI, INDIA', 'नई दिल्ली, भारत'))
     $('play').onclick = () => start(!!saved)
     $('classic').onclick = () => start(!!saved, false)
     if (saved)

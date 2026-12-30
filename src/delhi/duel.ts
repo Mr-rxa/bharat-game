@@ -1,3 +1,4 @@
+import { box, contact } from '../core/contact'
 import * as T from 'three'
 import { batch, place, shade, paint } from '../core/model'
 import { offset, dist, step, delta, type Point } from '../core/math'
@@ -93,6 +94,7 @@ export function duel(
   function tick() {
     if (!state.active) return
     state.time += step
+    const prior = { s: state.s, edge: state.edge, angle: rival.rotation.y }
     const e = lap[state.edge]
     if (state.time > 0) {
       state.speed = Math.min(state.speed + step * 6.8, 14 + Math.sin(state.time * 0.7) * 1.45)
@@ -117,7 +119,12 @@ export function duel(
     const next = lap[state.edge]
     rival.rotation.y += delta(next.angle, rival.rotation.y) * step * 7
     const at = offset(offset(next.a, next.angle, state.s), rival.rotation.y + Math.PI / 2, 2.38)
-    rival.position.set(at.x, 0, at.z)
+    if (state.time > 0 && contact(box(at, rival.rotation.y, 'sedan'), p.bounds())) {
+      state.edge = prior.edge
+      state.s = prior.s
+      rival.rotation.y = prior.angle
+      state.speed = 0
+    } else rival.position.set(at.x, 0, at.z)
     const g = gates[state.gate],
       a = lap.find((l) => l.a === g)!.angle
     for (let i = 0; i < 2; i++) {
