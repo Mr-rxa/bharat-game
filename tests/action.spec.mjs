@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-test('mobile steering and pedals, five rides, street combat and a rival race', async ({ page }, info) => {
+test('mobile steering and pedals, six rides, street combat and a rival race', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'Mobile only')
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))

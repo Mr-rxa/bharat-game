@@ -1,6 +1,22 @@
 # Verification of BHARAT · Delhi Streets
 
-## Mobile action update
+## Road physics and mobile loading
+
+Checked on Linux with Chromium, Playwright, SwiftShader and Node 24. [Red-light response](qa/Patrol.jpg) · [Street](qa/Delhi.jpg) · [Motorcycle duel](qa/Duel.jpg)
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 19 passed. Covers slow contact, high-speed sweeps, rotated corners, thin walls, signal placement, green and red crossings, speed grace, one-way enforcement and wear migration. |
+| `npm run build` and `npm run smoke` | TypeScript and Vite passed. 3,121,592 bytes of production output including optional assets. The largest JS chunk is 562,531 bytes, about 149 kB gzipped. Production test loaded Delhi without a WASM request, followed by a successful Story start. No console errors or debug hooks. |
+| `npm run e2e` | 15 passed, one mobile-only test skipped on desktop. Checked both campaigns, two-finger controls, all three fight rounds, a complete duel, saves, paid repairs after a crash, pause and resize, Space after a camera click, the garage warning in a duel, patrol directions, the motorcycle and a failed WebGL startup followed by a retry. Ran the phone portion before the final traffic rider artwork and desktop portion after it. |
+| `node tests/patrol.mjs` | Crossed a red line with the front bumper on Inner Circle. ₹250 became ₹100, and two units responded. With a wall blocking the path and the patrol held in place, the route callback ran 19 times in 600 ticks. |
+| `node tests/delhi-soak.mjs` | [20 samples](qa/roads-soak.json) over 600 simulated seconds. Peak 80 draw calls, 101,476 triangles and 18.0 s stopped traffic timer. Collected heap moved from 29.54 MB at 330 seconds to 29.71 MB at 600 seconds. All thresholds passed. |
+| `npm run offline` | The self-contained edition is 3,863,089 bytes. The pre-rider edition was served over local HTTP and exercised through motorcycle selection, default adult audio playback, fight and duel without errors. |
+| `npm audit` | Zero reported vulnerabilities. |
+
+The road checks use deterministic positions for targeted collisions and traffic violations. The browser reports rendering calls and playback events. Performance on physical phones and a cold mobile network remains unmeasured. An accelerated simulation cannot establish sustained frame rate. City collision shapes are oriented rectangles on a horizontal plane. Pedestrian responses use a simplified motion model.
+
+## Previous release · Mobile action update
 
 Checked with Linux Chromium, Playwright and SwiftShader. [Portrait driving](qa/Mobile.jpg) · [Landscape driving](qa/Delhi.jpg) · [Race start](qa/Duel.jpg)
 

@@ -34,7 +34,7 @@ export function climate(
  float u=max(0.,n.y);
  vec3 c=mix(horizon,zenith,smoothstep(0.,.54,u));
  float s=distance(n,normalize(vec3(-.22,.10+.17*day,.88)));
- c+=vec3(1.,.59,.21)*(.86*exp(-s*5.)+1.97*(1.-smoothstep(.056,.059,s)))*smoothstep(.07,.42,day);
+ c+=vec3(1.,.59,.21)*(.86*exp(-s*5.)+1.97*(1.-smoothstep(.038,.041,s)))*smoothstep(.07,.42,day);
  vec2 uv=n.xz/(.055+u)*1.7+vec2(t*.014,0.);
  float cloud=noise(uv)*.55+noise(uv*2.7)*.32+noise(uv*7.1)*.13;
  c=mix(c,horizon*.84+.02,smoothstep(.48,.72,cloud)*.68*smoothstep(.01,.2,u));
@@ -83,14 +83,16 @@ export function climate(
         '#include <opaque_fragment>',
         `
  float grain=fract(sin(dot(floor(street*29.),vec2(12.9898,78.233)))*43758.5453);
- outgoingLight*=.91+grain*.18;
+ float pebble=fract(sin(dot(floor(street*85.),vec2(31.67,53.21)))*13758.65);
+ float nearRoad=1.-smoothstep(8.,37.,length(vViewPosition));
+ outgoingLight*=1.+nearRoad*((grain-.5)*.24+(pebble-.5)*.22);
  if(wet>0.){
  vec2 st=street;
  float ripple=sin(st.x*3.2+st.y*4.)*.006+sin(st.y*31.+st.x*29.+clock*3.)*.003;
  vec2 uv=refCoord.xy/refCoord.w*.5+.5+vec2(ripple,ripple*1.5);
  float patches=sin(st.x*1.6+sin(st.y*3.))+sin(st.y*1.4+st.x)+ripple*37.;
  float asphalt=1.-smoothstep(.075,.17,diffuseColor.r);
- float a=(.24+.51*smoothstep(.52,1.23,patches))*asphalt;
+ float a=(.14+.45*smoothstep(.52,1.23,patches))*asphalt;
  vec3 ref=texture2D(reflection,clamp(uv,vec2(.003),vec2(.997))).rgb;
  outgoingLight=mix(outgoingLight,ref,wet*a);
  }

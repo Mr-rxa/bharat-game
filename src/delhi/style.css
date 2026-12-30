@@ -542,3 +542,7 @@
     top: 19%;
   }
 }
+.delhi #speed.over {
+  background: #a31d24;
+  color: white;
+}

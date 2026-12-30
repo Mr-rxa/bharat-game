@@ -5,7 +5,8 @@ import { monsoon, climate } from '../weather'
 import { step, dist, offset, delta } from '../core/math'
 import { detailRange } from '../core/model'
 import { controller } from '../player/controller'
-import { crash } from '../vehicles/drive'
+import { box } from '../core/contact'
+import { enforcement, verge } from './roads'
 import { patrol } from '../police'
 import { prefs, write, key } from '../save'
 import { initial } from '../missions/story'
@@ -16,7 +17,7 @@ import { buildCity } from './world'
 import { duel } from './duel'
 import { finish } from './finish'
 import { brawl } from './brawl'
-import { streetscape, trafficKinds } from './traffic'
+import { streetscape, trafficKinds, trafficBox } from './traffic'
 import { nearest, route, spots, toGeo, streetView } from './network'
 import { dashboard } from './hud'
 import { career, jobs } from './jobs'
@@ -44,16 +45,26 @@ export async function start(
   sun.shadow.bias = -0.0004
   scene.add(hemi, sun, sun.target)
 
-  const { ground, walls } = buildCity(scene),
+  const { ground, walls, fixtures } = buildCity(scene),
     lod = detailRange(scene)
-  const player = await controller(scene, walls, true),
+  const player = await controller(scene, walls, true, fixtures),
     { c, pos, rides } = player
-  const police = patrol(scene, walls, (a, b) => route(a, b, true)),
-    road = streetscape(scene)
+  const police = patrol(
+      scene,
+      walls,
+      (a, b) => route(a, b, true),
+      (p) => nearest(p),
+    ),
+    road = streetscape(scene, player.near)
   const weather = climate(scene, sun, hemi, ground, renderer)
   const game = career(),
-    { profile, mission, save } = game
-  const nearby = () => road.cars.find((v) => v.speed < 3.6 && dist(pos, v) < 3.9)
+    { profile, mission } = game
+  rides.forEach((r, i) => (r.state.wear = profile.wear[i]))
+  const save = () => {
+    profile.wear = rides.map((r) => r.state.wear)
+    return game.save()
+  }
+  const nearby = () => road.cars.find((v) => !v.hidden && v.speed < 3.6 && dist(pos, v) < 3.9)
   const hud = dashboard(scene, player, settings, game),
     { h, tell } = hud
   const fx = reactions(settings, (s) => hud.banner('quote', s))
@@ -77,7 +88,6 @@ export async function start(
   let time = 0,
     sky = 0,
     playing = false,
-    cooldown = 0,
     signal = 0,
     shake = 0,
     previous = 0
@@ -97,6 +107,7 @@ export async function start(
     c.level = profile.level + 1
     document.documentElement.lang = settings.lang ? 'hi' : 'en'
     audio.volume()
+    if (!playing && document.getElementById('hud')?.hidden) renderer.render(scene, camera)
   }
   function mount(i: number) {
     if (c.mounted === i) return true
@@ -108,8 +119,10 @@ export async function start(
     ride.state.heading = a
     for (const o of rides)
       if (o !== ride && dist(o.p, here) < 3) {
-        const q = offset(offset(here, a, -6), a + Math.PI / 2, 3)
+        const beside = offset(offset(here, a, -7 - 5 * rides.indexOf(o)), a + Math.PI / 2, 4)
+        const q = verge(beside, 2.6) ?? beside
         o.p.set(q.x, 0, q.z)
+        o.group.rotation.y = o.state.heading = a
       }
     player.interact(i)
     profile.ride = i
@@ -125,7 +138,8 @@ export async function start(
     police.clear()
     c.mounted = -1
     for (const [i, o] of rides.entries()) {
-      const p = offset(offset(n, a, -9 - 6 * i), a + Math.PI / 2, 3.6)
+      const shoulder = offset(offset(n, a, -9 - 6 * i), a + Math.PI / 2, 6)
+      const p = verge(shoulder, 2.6) ?? shoulder
       o.p.set(p.x, 0, p.z)
       o.group.rotation.y = o.state.heading = a
       o.state.speed = 0
@@ -191,7 +205,7 @@ export async function start(
       goal: ['Visit 11 places', '11 स्थान घूमें'],
     },
   ]
-  const surfaces = rides.slice(2).map((o, i) => {
+  const surfaces = rides.slice(2, 5).map((o, i) => {
     const attr = o.mesh.geometry.getAttribute('color')
     const stock = new T.Color(['#e2dbc7', '#124589', '#cf3722'][i])
     const ids = Array.from({ length: attr.count }, (_, k) => k).filter(
@@ -235,7 +249,11 @@ export async function start(
   function garage() {
     if (fight.state.active || race.state.active) {
       play()
-      tell(h('Leave the fight to change rides', 'पहले लड़ाई छोड़ें'))
+      tell(
+        race.state.active
+          ? h('Retire from the race to change rides', 'गाड़ी बदलने से पहले रेस छोड़ें')
+          : h('Leave the fight to change rides', 'पहले लड़ाई छोड़ें'),
+      )
       return
     }
     open(
@@ -250,6 +268,7 @@ export async function start(
           ['Highway SUV', 'एसयूवी'],
           ['Dilli LX · Sedan', 'दिल्ली एलएक्स · सेडान'],
           ['Aravali 4×4 · SUV', 'अरावली 4×4'],
+          ['Deccan 350 · Motorcycle', 'दक्कन 350 · मोटरसाइकिल'],
         ][i][settings.lang] +
           '  ·  ' +
           Math.round(100 - r.state.wear) +
@@ -285,6 +304,7 @@ export async function start(
     button(h('Repair all', 'सभी की मरम्मत') + '  ·  ₹100', () => {
       profile.cash -= 100
       rides.forEach((v) => (v.state.wear = 0))
+      save()
       garage()
     }).disabled = profile.cash < 100 || !rides.some((v) => v.state.wear)
     back()
@@ -292,9 +312,13 @@ export async function start(
   function soundboard() {
     const el = open(
       h('Meme reactions', 'मीम संवाद'),
-      `<p>${h('Hindi by Sonali Ekka, from Do Sakhiyan on LibriVox. 18+ lets you use your own clips, including strong language. Up to 2 MB and 8 seconds.', 'लिब्रीवॉक्स पर दो सखियाँ से सोनाली एक्का की आवाज़। 18+ में अपनी ऑडियो चुनें। अधिकतम 2 MB, पहले 8 सेकंड।')}</p>`,
+      `<p>${h('Hindi by Sonali Ekka, from Do Sakhiyan on LibriVox. 18+ includes strong language on crashes and losses. Choose Clean to disable it or add personal clips. Up to 2 MB and 8 seconds.', 'लिब्रीवॉक्स पर दो सखियाँ से सोनाली एक्का की आवाज़। 18+ में गालियाँ हैं। इनसे बचने के लिए साफ़ चुनें। अधिकतम 2 MB, पहले 8 सेकंड।')}</p>`,
     )
-    const opts = [h('Off', 'बंद'), h('Clean', 'साफ़'), h('18+ Custom clips', '18+ अपनी आवाज़')]
+    const opts = [
+      h('Off', 'बंद'),
+      h('Clean', 'साफ़'),
+      h('18+ Custom clips + strong language', '18+ गालियाँ और अपनी आवाज़'),
+    ]
     button(
       opts[settings.reactions] + '   ⇄',
       () => {
@@ -485,6 +509,10 @@ export async function start(
       tell(h('Vehicle taken  ·  Lose the patrol', 'गाड़ी ले ली  ·  पुलिस से बचें'))
     } else if (!player.ride() && player.nearest(pos) < 0) garage()
     else if (!player.interact()) tell(h('Stop to get out', 'उतरने के लिए रुकें'))
+    else if (player.ride()) {
+      profile.ride = c.mounted
+      save()
+    }
   }
   const keys = input(player, settings, () => playing, pause, enter, audio.horn)
   const cameraMode = () => {
@@ -516,7 +544,11 @@ export async function start(
   window.onblur = () => {
     if (playing && !debug) pause()
   }
-  window.onresize = apply
+  window.onresize = () => {
+    keys.release()
+    boosting = false
+    apply()
+  }
   window.onpagehide = save
   // Reward a controlled drift when the rider straightens out without an impact.
   let slide = 0,
@@ -539,6 +571,7 @@ export async function start(
     if (e.code === 'KeyN') boosting = false
   })
   $('speed').onclick = audio.horn
+  const checkRules = enforcement()
   function tick() {
     if (!playing) return
     const k = keys.read()
@@ -550,35 +583,54 @@ export async function start(
       if (!boost) boosting = false
     } else boost = Math.min(100, boost + step * 4)
     c.turbo = boosting && !!player.ride() && !countdown
+    const wasRacing = race.state.active
+    road.racing(wasRacing)
+    const nose = () => offset(pos, c.heading, player.bounds().l)
+    const prev = nose()
+    const traffic = () => road.cars.filter((v) => !v.hidden).map(trafficBox)
+    const obstacles = [...traffic(), ...police.boxes()]
+    if (wasRacing && race.state.time > 0)
+      obstacles.push(box(race.rival.position, race.rival.rotation.y, 'sedan'))
     player.move(
       countdown ? 0 : c.turbo ? 1 : k.up,
       player.ride() ? turn : k.side,
       k.fast,
       k.jump,
       monsoon(sky),
+      obstacles,
     )
     race.tick()
     fight.tick(k.fire, k.guard)
     time += step
     sky += step
-    cooldown -= step
     signal -= step
+    const parked = player.parked()
     road.update(
       time,
       pos,
-      rides.map((r) => r.p),
+      [player.bounds(), ...parked, ...police.boxes(), ...fight.bodies()],
       c.speed,
+      wasRacing,
     )
-    road.racing(race.state.active)
-    if (
-      player.ride() &&
-      cooldown < 0 &&
-      Math.abs(c.speed) > 3 &&
-      road.cars.some((v) => !v.hidden && dist(pos, v) < 1.91)
-    ) {
-      c.impact = Math.abs(c.speed)
-      crash(player.ride().state, c.impact)
-      cooldown = 1.1
+    const violation = checkRules(prev, nose(), c.speed, time, road.lights, !!player.ride() && !wasRacing)
+    if (violation) {
+      const red = violation === 'red'
+      const amount = Math.min(profile.cash, red ? 150 : violation === 'wrong' ? 100 : 75)
+      profile.cash -= amount
+      save()
+      tell(
+        (red
+          ? h('Red light', 'लाल बत्ती')
+          : violation === 'wrong'
+            ? h('Wrong way', 'गलत दिशा')
+            : h('Speeding · 70 km/h limit', 'गति सीमा 70 किमी/घं')) +
+          '  −₹' +
+          amount,
+        3400,
+      )
+      const heat = police.h.level
+      police.offense(player)
+      if (heat < police.h.level) signal = 2.5
     }
     if (!player.ride() || c.impact || c.speed < 4) slide = settled = 0
     else if (k.jump && Math.abs(delta(c.heading, player.ride().state.travel)) > 0.24 && c.speed > 8) {
@@ -595,13 +647,14 @@ export async function start(
       slide = 0
     }
     if (c.impact) {
+      save()
       audio.hit()
       fx.play(0)
       shake = 0.28
     }
     shake = Math.max(0, shake - step)
     const old = police.h.level
-    const result = race.state.active ? '' : police.update(player, time)
+    const result = wasRacing ? '' : police.update(player, time, [...parked, ...traffic()])
     if (old < police.h.level) signal = 2.5
     if (signal > 0 && signal <= step && police.h.level) fx.play(3)
     if (result === 'fine') {
@@ -614,9 +667,9 @@ export async function start(
       tell(h('Patrol lost', 'पुलिस से बच गए'))
       fx.play(1)
     }
-    const visited = race.state.active ? -1 : game.visit(pos)
+    const visited = wasRacing ? -1 : game.visit(pos)
     if (visited > 0) tell(spots[visited].name[settings.lang] + '  +₹75')
-    const event = race.state.active
+    const event = wasRacing
       ? ''
       : game.tick(pos, c.mounted, c.speed, c.impact, police.h.level, result === 'fine')
     if (event === 'park') tell(h('Stop the auto in the circle', 'ऑटो को गोले में रोकें'), 850)

@@ -1,9 +1,11 @@
+import { box, contact, type Box } from '../core/contact'
 import * as T from 'three'
 import { batch, Model, shade, place } from '../core/model'
 import { rng, polar, TAU, step, dist, Point, clamp } from '../core/math'
 export function crowd(
   scene: T.Scene,
   footpaths?: (i: number, p: Point) => { base: Point; angle: number; reach: number },
+  near?: (p: Point) => Box[],
 ) {
   const rand = rng(321)
   const people = Array.from({ length: 74 }, (_, i) => {
@@ -19,6 +21,10 @@ export function crowd(
       scale: 0.9 + 0.27 * rand(),
       jump: 0,
       dodge: 0,
+      vx: 0,
+      vz: 0,
+      dx: 0,
+      dz: 0,
       ...polar(a, r),
     }
   })
@@ -45,11 +51,11 @@ export function crowd(
     o.frustumCulled = false
     o.castShadow = false
   }
-  function update(p: Point, speed: number, others: Point[]) {
+  function update(p: Point, speed: number, others: Point[], obstacles: Box[] = []) {
     for (const [i, n] of people.entries()) {
       if (footpaths && dist(n, p) > 103) {
         n.path = footpaths(i, p)
-        n.travel = 0
+        n.travel = n.vx = n.vz = n.dx = n.dz = 0
       }
 
       if (
@@ -65,9 +71,31 @@ export function crowd(
         n.a = angle - Math.PI / 2
         n.travel += step * n.speed * n.dir
         if (Math.abs(n.travel) > reach) n.dir = -Math.sign(n.travel)
-        const shift = Math.sin(n.jump * Math.PI) * 1.6
-        n.x = base.x + n.travel * Math.sin(angle) + shift * Math.cos(angle)
-        n.z = base.z + n.travel * Math.cos(angle) - shift * Math.sin(angle)
+        // A damped return to the pavement after yielding or contact.
+        const shift = Math.sin(n.jump * Math.PI) * 1.15
+        n.vx -= (11 * n.dx + 6 * n.vx) * step
+        n.vz -= (11 * n.dz + 6 * n.vz) * step
+        n.dx += n.vx * step
+        n.dz += n.vz * step
+        n.x = base.x + n.travel * Math.sin(angle) + shift * Math.cos(angle) + n.dx
+        n.z = base.z + n.travel * Math.cos(angle) - shift * Math.sin(angle) + n.dz
+        const b = box(n, angle, 'foot')
+        for (const group of [obstacles, near?.(n) ?? []])
+          for (const o of group) {
+            if (Math.abs(b.x - o.x) > o.w + o.l + 1 || Math.abs(b.z - o.z) > o.w + o.l + 1) continue
+            const h = contact(b, o)
+            if (!h) continue
+            const shove = h.depth + 0.03,
+              j = Math.min(5, shove * 20)
+            n.dx += shove * h.x
+            n.dz += shove * h.z
+            b.x += shove * h.x
+            b.z += shove * h.z
+            n.vx = clamp(n.vx + h.x * j, -5, 5)
+            n.vz = clamp(n.vz + h.z * j, -5, 5)
+          }
+        n.x = b.x
+        n.z = b.z
         continue
       }
       n.a += (step * n.speed * n.dir) / n.r

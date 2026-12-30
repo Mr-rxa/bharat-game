@@ -45,6 +45,7 @@ export const saveKey = 'bharat.delhi.2'
 export function fresh() {
   return {
     cash: 250,
+    wear: [0, 0, 0, 0, 0, 0],
     level: 0,
     visits: 0,
     wins: 0,
@@ -83,13 +84,16 @@ export function decode(raw: string | null) {
             winsFight: 1e6,
             bestCombo: 1e6,
             wins: 1e6,
-            ride: 4,
+            ride: 5,
             base: spots.length - 1,
             wrap: 3,
           }[key]
       )
         data[key] = v[key]
     }
+    data.wear = data.wear.map((_, i) =>
+      Number.isFinite(v.wear?.[i]) ? Math.max(0, Math.min(100, v.wear[i])) : 0,
+    )
     if (Number.isFinite(v.lap) && v.lap > 0) data.lap = v.lap
     data.best = data.best.map((_, i) => (Number.isFinite(v.best?.[i]) && v.best[i] > 0 ? v.best[i] : 0))
   } catch {}

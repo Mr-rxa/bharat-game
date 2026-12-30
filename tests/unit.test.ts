@@ -14,7 +14,7 @@ it('caps speed and increases slip on wet roads', () => {
     drive(a, 1, 1, false, 0, 0, 0)
     drive(b, 1, 1, false, 1, 0, 0)
   }
-  expect(b.speed).toBe(25)
+  expect(b.speed).toBe(32)
   expect(delta(b.heading, b.travel)).toBeGreaterThan(delta(a.heading, a.travel))
   expect(crash(a, 12)).toBeTruthy()
   expect(a.speed).toBeLessThan(0)
@@ -138,4 +138,81 @@ it('requires a stopped auto, records the best finish and pays once per job', () 
   expect(g.tick(spawn, 0, 0, 0, 0)).toBe('fail')
   expect(decodeCity('{"cash":-1}').cash).toBe(250)
   expect(decodeCity(JSON.stringify(g.profile))).toEqual(g.profile)
+})
+
+import { box, contact, sweep, wallIndex } from '../src/core/contact'
+import { poles, signal, wrongWay, clearRoad, clearance, enforcement, stopLine } from '../src/delhi/roads'
+import { offset } from '../src/core/math'
+import { prefs } from '../src/save'
+it('stops at the bumpers at crawl speed and at nitro speed, without linking overlap to damage', () => {
+  for (const step of [0.01, 1.86, 15]) {
+    const front = box({ x: 0, z: 0 }, 0, 'sedan')
+    const rear = box({ x: 0, z: 6 }, 0, 'suv')
+    for (let i = 0; i < 160; i++) sweep(front, 0, step, () => [], [rear])
+    expect(front.z).toBeCloseTo(6 - 2.4 - 2.13, 3)
+    expect(contact(front, rear)).toBeUndefined()
+    sweep(front, 0, -0.2, () => [], [rear])
+    expect(front.z).toBeLessThan(1.3)
+  }
+})
+it('resolves rotated corners, parallel misses, and narrow building walls', () => {
+  const a = box({ x: 0, z: 0 }, 0, 'sedan'),
+    b = box({ x: 3.12, z: 2.7 }, Math.PI / 2, 'suv')
+  expect(contact(a, b)).toBeDefined()
+  b.yaw = 0
+  expect(contact(a, b)).toBeUndefined()
+  const near = wallIndex([{ x: 0, z: 12, w: 120, d: 0.18, a: 0, h: 3 }])
+  sweep(a, 0, 24, near, [])
+  expect(a.z).toBeCloseTo(9.51, 2)
+})
+it('checks the whole road segment and keeps every signal post off the road', () => {
+  expect(poles.size).toBeGreaterThan(10)
+  for (const [edge, p] of poles) {
+    expect(clearRoad(p, 0.4)).toBe(true)
+    expect(clearance(offset(edge.a, edge.angle, edge.len * 0.5), edge)).toBeCloseTo(-edge.w * 0.5)
+  }
+})
+it('identifies directional red crossings with a single fine, exempts the race and allows green', () => {
+  const e = Array.from(poles.keys())[0]
+  const point = offset(offset(e.b, e.angle, -stopLine), e.angle + Math.PI / 2, 1)
+  const before = offset(point, e.angle, -0.15),
+    after = offset(point, e.angle, 0.15)
+  const times = Array.from({ length: 20 }, (_, i) => i)
+  const red = times.find((t) => signal(e, t) === 'red')!
+  const green = times.find((t) => signal(e, t) === 'green')!
+  const check = enforcement()
+  expect(times.some((t) => signal(e, t) === 'amber')).toBe(true)
+  expect(check(after, before, 12, red, [e], true)).toBeUndefined()
+  expect(check(before, after, 12, green, [e], true)).toBeUndefined()
+  expect(check(before, after, 12, red, [e], false)).toBeUndefined()
+  expect(check(before, after, 12, red, [e], true)).toBe('red')
+  expect(check(before, after, 12, red, [e], true)).toBeUndefined()
+})
+it('allows brief acceleration, charges once for sustained speeding, and respects event exemptions', () => {
+  const check = enforcement(),
+    p = { x: 0, z: 0 }
+  const run = (n: number, active: boolean) =>
+    Array.from({ length: n }, () => check(p, p, 25, 0, [], active)).filter(Boolean)
+  expect(run(300, false)).toHaveLength(0)
+  expect(run(115, true)).toHaveLength(0)
+  expect(run(300, true)).toEqual(['speed'])
+})
+it('migrates old vehicle saves and validates damage independently per vehicle', () => {
+  expect(decodeCity('{"ride":4}').wear).toEqual([0, 0, 0, 0, 0, 0])
+  expect(decodeCity('{"wear":[18.2,45,-2,110,null,12],"ride":5}').wear).toEqual([18.2, 45, 0, 100, 0, 12])
+  expect(prefs().reactions).toBe(2)
+})
+
+it('distinguishes a one-way road from its reverse and debounces a wrong-way ticket', () => {
+  const e = Array.from(poles.keys()).find(
+    (e) => e.one && wrongWay(offset(e.a, e.angle, e.len * 0.5 + 0.1), offset(e.a, e.angle, e.len * 0.5)),
+  )!
+  expect(e).toBeDefined()
+  const a = offset(e.a, e.angle, e.len * 0.5),
+    b = offset(a, e.angle, 0.1)
+  expect(wrongWay(a, b)).toBe(false)
+  const check = enforcement()
+  expect(Array.from({ length: 145 }, () => check(b, a, 6, 0, [], true)).filter(Boolean)).toEqual([
+    'wrong',
+  ])
 })

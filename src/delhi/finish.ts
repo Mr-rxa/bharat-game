@@ -44,7 +44,7 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
   const amber = new T.Color('#ff3012'),
     cream = new T.Color('#fff2c3')
   for (const [i, r] of player.rides.entries()) {
-    if (i < 2) continue
+    if (i < 2 || i === 5) continue
     const tag = paint(256, 72, (ctx) => {
       ctx.fillStyle = '#fff6cb'
       ctx.fillRect(0, 0, 256, 72)
@@ -66,7 +66,7 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
       vertexColors: true,
       shininess: 66,
       specular: '#404858',
-      flatShading: true,
+      flatShading: false,
     })
     material.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -74,7 +74,12 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
         `
    float rim=pow(1.0-max(0.,dot(normal,normalize(vViewPosition))),3.);
    float glaze=smoothstep(.012,.07,diffuseColor.b);
-   outgoingLight+=vec3(.29,.42,.52)*(.12+rim*.65)*glaze;
+   vec3 source=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+   float band=smoothstep(-.16,.18,source.y);
+   float tower=.11*step(.51,fract(sin(floor(atan(source.z,source.x)*12.))*4715.));
+   vec3 tint=mix(vec3(.022,.032,.041),vec3(.83,.52,.32),smoothstep(tower-.025,tower+.025,source.y));
+   tint=mix(tint,vec3(.31,.46,.69),smoothstep(.12,.8,source.y));
+   outgoingLight+=tint*(.078+rim*.41)*glaze*band;
    #include <opaque_fragment>`,
       )
     }
@@ -119,9 +124,9 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
       if (nitro && !c.first)
         for (const side of [-1, 1]) {
           const back = offset(
-            offset(pos, c.heading, -[1.21, 1.39, 2.18, 2.37, 2.19][i]),
+            offset(pos, c.heading, -[1.21, 1.39, 2.18, 2.37, 2.19, 1.13][i]),
             c.heading + Math.PI / 2,
-            side * (i === 0 ? 0.17 : 0.64),
+            side * (i === 0 || i === 5 ? 0.17 : 0.64),
           )
           temp.position.set(back.x, 0.404, back.z)
           temp.scale.setScalar(0.82 + Math.sin(sky * 39) * 0.23)
@@ -138,8 +143,8 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
           pos.x,
           pos.z,
           c.heading,
-          [0, 0.58, 0.79, 0.72, 0.72][i],
-          -[0, 1.245, 2.1, 2.34, 2.032][i],
+          [0, 0.58, 0.79, 0.72, 0.72, 0.057][i],
+          -[0, 1.245, 2.1, 2.34, 2.032, 1.036][i],
           i === 1 ? 0.69 : 0.948,
           false,
           c.braking ? 1.25 : 0.75,
@@ -147,12 +152,12 @@ export function finish(scene: T.Scene, player: Player, road: ReturnType<typeof s
       }
     }
     for (const car of road.cars) {
-      if (car.hidden || dist(car, pos) > 82 || car.slot % 6 === 2) continue
+      if (car.hidden || dist(car, pos) > 82 || car.slot % 6 === 2 || car.slot % 6 === 3) continue
       const front =
         Math.sin(car.yaw) * (camera.position.x - car.x) +
           Math.cos(car.yaw) * (camera.position.z - car.z) >
         0
-      const auto = car.slot % 6 === 1 || car.slot % 6 === 3
+      const auto = car.slot % 6 === 1
       draw(
         car.x,
         car.z,

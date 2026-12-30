@@ -1,3 +1,4 @@
+import { box, sweep } from '../core/contact'
 import * as T from 'three'
 import { Model, shade } from '../core/model'
 import { cast, dist, delta, offset, step, type Wall, type Point } from '../core/math'
@@ -255,6 +256,7 @@ export function brawl(
         wave()
       }
     }
+    const solid = [...p.parked(), p.bounds()]
     let enemy: (typeof crew)[number] | undefined,
       score = Infinity
     for (const [index, e] of crew.entries()) {
@@ -316,6 +318,10 @@ export function brawl(
           }
         }
       }
+      const b = box(e.p, 0, 'foot')
+      sweep(b, 0, 0, p.near, solid)
+      e.p.x = b.x
+      e.p.z = b.z
       e.body.rotation.z = e.wind > 0 ? -0.12 : Math.sin(e.stride * 2) * 0.026
       if (d < 2.3 && Math.abs(delta(a + Math.PI, c.yaw)) > 1.7) c.yaw += delta(a + Math.PI, c.yaw) * 0.022
       e.warning.visible = e.wind > 0
@@ -417,7 +423,10 @@ export function brawl(
     $('guard').textContent = h('Block', 'रोकें')
     $('battle').style.background = hit > 0 ? '#ad2929' : guard ? '#007a71' : '#152132ee'
   }
+  const bodies = () =>
+    state.active ? crew.filter((e) => e.life > 0).map((e) => box(e.p, 0, 'foot')) : []
   return {
+    bodies,
     state,
     tick,
     draw,

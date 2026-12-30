@@ -2,7 +2,12 @@
 import { build } from 'vite'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 const { output } = await build({
-  build: { write: false, rollupOptions: { output: { inlineDynamicImports: true } } },
+  mode: 'offline',
+  build: {
+    assetsInlineLimit: Infinity,
+    write: false,
+    rollupOptions: { output: { inlineDynamicImports: true } },
+  },
 })
 const html = output.find((asset) => asset.fileName === 'index.html').source
 const js = output.find((asset) => asset.type === 'chunk').code

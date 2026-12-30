@@ -5,7 +5,9 @@ export async function physics(walls: Wall[], city = false) {
   const world = new RAPIER.World({ x: 0, y: -18, z: 0 })
   world.timestep = step
   world.createCollider(
-    RAPIER.ColliderDesc.cuboid(city ? 1100 : 200, 0.5, city ? 1100 : 200).setTranslation(0, -0.5, 0),
+    RAPIER.ColliderDesc.cuboid(city ? 1100 : 200, 0.5, city ? 1100 : 200)
+      .setFriction(0)
+      .setTranslation(0, -0.5, 0),
   )
   for (const v of walls) {
     world.createCollider(
@@ -31,5 +33,8 @@ export async function physics(walls: Wall[], city = false) {
     body.setTranslation({ ...p, y: 0.931 }, true)
     body.setLinvel({ x: 0, y: 0, z: 0 }, true)
   }
-  return { world, body, hull, teleport }
+  function shape(w: number, l: number, foot: boolean) {
+    hull.setShape(foot ? new RAPIER.Capsule(0.55, 0.35) : new RAPIER.Cuboid(w, 0.9, l))
+  }
+  return { world, body, shape, teleport }
 }

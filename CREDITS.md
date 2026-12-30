@@ -33,3 +33,10 @@ The mobile action update uses excerpts of [Do Sakhiyan by Premchand, read in Hin
 | Pursuit | 1 | 312.10 | 2.98 | danger.mp3 |
 | Match start | 9 | 389.35 | 1.33 | go.mp3 |
 | Alternate mishap | 9 | 249.68 | 1.37 | trouble.mp3 |
+
+## 18+ English event reactions
+
+The default 18+ mode includes the following existing voice recordings, both marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) by their uploaders. Files were trimmed, normalized and re-encoded for the game. The creators are credited for the recordings and do not endorse the project.
+
+- Crash, `src/audio/shock.mp3` — [Oh Shit Silly by BlockFrog](https://freesound.org/people/BlockFrog/sounds/724976/), first 2.36 seconds.
+- Loss, `src/audio/disbelief.mp3` — [saying wtf by Magic-Cap](https://freesound.org/people/Magic-Cap/sounds/412869/), from 3.55 to 5.20 seconds.

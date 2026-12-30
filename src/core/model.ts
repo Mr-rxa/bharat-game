@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 const primitives = new Map<string, T.BufferGeometry>()
@@ -44,6 +45,10 @@ export class Model {
     rz = 0,
   ) {
     return this.add(base, c, x, y, z, w, h, d, ry, rx, rz)
+  }
+  panel(color: string, x: number, y: number, z: number, w: number, h: number, d: number, r = 0.11) {
+    const geo = new RoundedBoxGeometry(w, h, d, 2, r)
+    return this.add(geo, color, x, y, z)
   }
   orb(c: string, x: number, y: number, z: number, w: number, h = w, d = w, round = false) {
     return this.add(round ? smooth : ball, c, x, y, z, w, h, d)

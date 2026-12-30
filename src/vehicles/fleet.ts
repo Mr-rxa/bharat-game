@@ -25,7 +25,7 @@ export function fleet(scene: T.Scene, city = false) {
     park('auto', 11.6, 55.65, 1.79),
     park('suv', -8.84, 55.08, 1.4),
   ]
-  if (city) rides.push(park('sedan', -21, 54, 1), park('jeep', -33, 49, 1))
+  if (city) rides.push(park('sedan', -21, 54, 1), park('jeep', -33, 49, 1), park('bike', -39, 44, 1))
   function nearest(p: Point) {
     let best = 3.85,
       index = -1

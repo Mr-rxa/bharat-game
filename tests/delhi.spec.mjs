@@ -53,6 +53,8 @@ test('Delhi driving, camera, map, jobs, soundboard and saved best', async ({ pag
   expect(result[2]).toBeTruthy()
   await press('#pause')
   await page.getByRole('button', { name: /Meme sounds/ }).click()
+  await page.getByRole('button', { name: /18\+ Custom clips/ }).click()
+  await page.getByRole('button', { name: /^Off/ }).click()
   await page.getByRole('button', { name: /Clean/ }).click()
   await expect(page.getByText(/18\+ Custom clips/)).toBeVisible()
   for (const el of await page.locator('.clip button').all()) {

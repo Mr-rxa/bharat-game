@@ -1,17 +1,19 @@
-import crash from './fx0.mp3?inline'
-import win from './fx1.mp3?inline'
-import fail from './fx2.mp3?inline'
-import chase from './fx3.mp3?inline'
+import shock from './shock.mp3'
+import disbelief from './disbelief.mp3'
+import crash from './fx0.mp3'
+import win from './fx1.mp3'
+import fail from './fx2.mp3'
+import chase from './fx3.mp3'
 import type { Settings } from '../save'
 
 export const kinds = ['Crash', 'Victory', 'Failure', 'Chase'] as const
 const cues = [crash, win, fail, chase]
-import roast from './roast.mp3?inline'
-import brave from './fearless.mp3?inline'
-import regret from './regret.mp3?inline'
-import danger from './danger.mp3?inline'
-import go from './go.mp3?inline'
-import trouble from './trouble.mp3?inline'
+import roast from './roast.mp3'
+import brave from './fearless.mp3'
+import regret from './regret.mp3'
+import danger from './danger.mp3'
+import go from './go.mp3'
+import trouble from './trouble.mp3'
 // Authentic excerpts from the LibriVox recording credited in CREDITS.md.
 const lines = [
   [roast, 'कुछ विचित्र जीव हैं।', 'Kuch vichitra jeev hain.'],
@@ -19,6 +21,8 @@ const lines = [
   [regret, 'मुझे बड़ा पश्चाताप हुआ।', 'Mujhe bada pashchataap hua.'],
   [danger, 'यह मेरे जीवन का सबसे नाज़ुक समय है।', 'Yeh mere jeevan ka sabse naazuk samay hai.'],
   [go, 'हाँ हाँ, चलो।', 'Haan haan, chalo.'],
+  [shock, 'Oh, shit!', 'Oh, shit!'],
+  [disbelief, 'Dude, what the fuck?', 'Dude, what the fuck?'],
   [trouble, 'नई बला गले पड़ी।', 'Nayi bala gale padi.'],
 ]
 function clips() {
@@ -79,7 +83,16 @@ export function reactions(settings: Settings, caption: (s: string) => void) {
     if (!settings.reactions || (!preview && i === 0 && now - last < 3800)) return
     stop()
     last = now
-    const variant = !preview && i < 4 && next[i]++ % 2 && (i === 0 || i === 3) ? 5 : i
+    const alternate = !preview && i < 4 && next[i]++ % 2
+    const adult = settings.reactions === 2
+    const variant =
+      adult && !alternate && i === 0
+        ? 5
+        : adult && !alternate && i === 2
+          ? 6
+          : alternate && (i === 0 || i === 3)
+            ? 7
+            : i
     const [src, hi, latin] = lines[variant]
     const own = settings.reactions === 2 && custom.urls.get(i)
     caption(own ? kinds[i] : settings.lang ? hi : latin)
