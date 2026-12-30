@@ -546,3 +546,27 @@
   background: #a31d24;
   color: white;
 }
+
+#hud.delhi.street.canEnter #interact {
+  display: grid;
+  place-items: center;
+  bottom: 186px;
+  right: 21px;
+  height: 46px;
+  min-width: 103px;
+  width: auto;
+  padding: 0 15px;
+  border-radius: 14px;
+  background: #06665a;
+  color: white;
+}
+@media (max-height: 500px) {
+  #hud.delhi.street.mobile #jump {
+    bottom: 34px;
+    right: 210px;
+  }
+  #hud.delhi.street.canEnter #interact {
+    bottom: 125px;
+    right: 195px;
+  }
+}

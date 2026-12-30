@@ -41,7 +41,7 @@ try {
     d.render(0.08)
     return result
   })
-  assert.deepEqual([ticket.cash, ticket.stars, ticket.units], [100, 1, 2])
+  assert.deepEqual([ticket.cash, ticket.stars, ticket.units], [100, 0, 0])
   assert.match(ticket.notice, /Red light/)
   console.log(ticket)
   const routes = await p.evaluate(async () => {

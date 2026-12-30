@@ -1,3 +1,5 @@
+import grassUrl from '../delhi/grass_path_2.webp'
+import paverUrl from '../delhi/concrete_pavers_02.webp'
 import skyUrl from './sky.webp'
 import asphaltUrl from './asphalt.webp'
 
@@ -8,11 +10,17 @@ export function monsoon(t: number) {
 }
 export async function surfaces() {
   const loader = new T.TextureLoader()
-  const [sky, road] = await Promise.all([loader.loadAsync(skyUrl), loader.loadAsync(asphaltUrl)])
+  const [sky, road, grass, path] = await Promise.all(
+    [skyUrl, asphaltUrl, grassUrl, paverUrl].map((url) => loader.loadAsync(url)),
+  )
   sky.colorSpace = T.SRGBColorSpace
   sky.wrapS = road.wrapS = road.wrapT = T.RepeatWrapping
   road.anisotropy = 4
-  return { sky, road }
+  for (const map of [grass, path]) {
+    map.wrapS = map.wrapT = T.RepeatWrapping
+    map.anisotropy = 4
+  }
+  return { sky, road, grass, path }
 }
 export function climate(
   scene: T.Scene,
@@ -87,6 +95,8 @@ export function climate(
   ground.material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       pavement: { value: maps.road },
+      lawn: { value: maps.grass },
+      pavers: { value: maps.path },
       reflection: tex,
       mirrorMatrix: matrix,
       wet,
@@ -100,7 +110,7 @@ export function climate(
       )
     shader.fragmentShader =
       `
- uniform sampler2D reflection,pavement;uniform float wet,clock;
+ uniform sampler2D reflection,pavement,lawn,pavers;uniform float wet,clock;
  varying vec4 refCoord;varying vec2 street;
  ` +
       shader.fragmentShader.replace(
@@ -111,6 +121,11 @@ export function climate(
  float streak=texture2D(pavement,mat2(.043,.061,-.061,.043)*st).r;
  float asphalt=1.-smoothstep(.076,.14,diffuseColor.r);
  outgoingLight*=clamp(.99+(grain-.28)*3.7+(streak-.28)*1.8,.36,1.78);
+ if(diffuseColor.g>diffuseColor.r+.03){
+   outgoingLight*=texture2D(lawn,st*.125).rgb*2.12;
+ }else if(diffuseColor.r>.15){
+   outgoingLight*=texture2D(pavers,st*.25).rgb*vec3(2.1,2.4,2.85);
+ }
  if(wet>0.&&refCoord.w>0.){
  float ripple=(grain-.28)*.039+sin(st.y*27.+st.x*17.+clock*3.)*.00095;
  vec2 uv=refCoord.xy/refCoord.w*.5+.5+vec2(ripple,ripple*1.9);
@@ -168,7 +183,7 @@ export function climate(
     }
     prev = t
     attr.needsUpdate = true
-    wet.value = quality ? Math.min(1, strength + 0.18) : 0
+    wet.value = quality ? Math.min(1, strength + 0.04) : 0
     clock.value = t
     if (quality && t - last > (quality === 2 ? 0.05 : 0.14)) {
       last = t

@@ -1,4 +1,8 @@
-import { box, sweep } from '../core/contact'
+import { trafficBox, type streetscape } from './traffic'
+type Street = ReturnType<typeof streetscape>
+type Car = Street['cars'][number]
+type Person = Street['pedestrians']['people'][number]
+import { box, sweep, contact } from '../core/contact'
 import * as T from 'three'
 import { Model, shade } from '../core/model'
 import { cast, dist, delta, offset, step, type Wall, type Point } from '../core/math'
@@ -12,30 +16,45 @@ const weapons = [
   { name: ['Fists', 'मुक्का'], reach: 2.25, damage: 26, interval: 0.33 },
   { name: ['Cricket bat', 'बल्ला'], reach: 3.2, damage: 51, interval: 0.66 },
   { name: ['Paint pistol', 'पेंट पिस्टल'], reach: 28, damage: 31, interval: 0.25 },
+  { name: ['Steel rod', 'सरिया'], reach: 2.72, damage: 38, interval: 0.42 },
+  { name: ['Paint carbine', 'पेंट कार्बाइन'], reach: 38, damage: 21, interval: 0.113 },
 ]
 const bearing = (a: Point, b: Point) => Math.atan2(b.x - a.x, b.z - a.z)
 function rival(scene: T.Scene, i: number) {
   const root = new T.Group(),
     torso = new Model(),
     skin = ['#a36244', '#88462e', '#a75f38', '#8c4629'][i]
-  const coat = ['#ad2838', '#ef692b', '#6c4bc3', '#902347'][i]
-  torso.cyl(coat, 0, 1.156, 0, 0.236, 0.656, 0.337, 9)
-  torso.orb(skin, 0, 1.73, 0.04, 0.201, 0.249, 0.195, true)
-  torso.orb('#241c26', 0, 1.87, -0.015, 0.228, 0.176, 0.226, true)
-  torso.cyl('#23252c', 0, 1.574, 0.026, 0.207, 0.196, 0.201)
-  torso.box('#151520', 0, 1.764, 0.203, 0.334, 0.058, 0.04)
-  torso.box('#ffb858', 0, 1.12, 0, 0.57, 0.084, 0.458)
-  torso.box('#ffddd1', 0, 1.215, 0, 0.591, 0.031, 0.48)
-  torso.cyl('#262734', 0, 0.88, 0, 0.267, 0.13)
+  const coat = ['#9b4637', '#a86d38', '#445576', '#75405c'][i]
+  torso.cyl(coat, 0, 1.153, 0, 0.222, 0.59, 0.269, 14)
+  torso.orb(coat, 0, 1.387, 0, 0.317, 0.121, 0.184, true)
+  torso.cyl(skin, 0, 1.509, 0, 0.108, 0.239)
+  torso.orb(skin, 0, 1.706, 0.028, 0.168, 0.212, 0.165, true)
+  const hair = '#241b1a'
+  torso.orb(hair, 0, 1.775, -0.028, 0.18, 0.169, 0.157, true)
+  torso.orb(hair, 0.013, 1.859, 0.066, 0.178, 0.073, 0.135, true)
+  torso.orb('#36221c', 0, 1.585, 0.087, 0.138, 0.089, 0.088, true)
+  torso.orb(skin, 0, 1.68, 0.188, 0.027, 0.046, 0.032, true)
+  torso.box('#733b2b', 0, 1.627, 0.177, 0.066, 0.012, 0.011)
+  torso.cyl('#29292b', 0, 0.91, 0, 0.244, 0.054)
+  torso.box('#b1a591', 0, 0.913, 0.243, 0.076, 0.048, 0.015)
+  for (const side of [-1, 1]) {
+    torso.orb(skin, side * 0.165, 1.692, 0.028, 0.026, 0.05, 0.039, true)
+    torso.orb(hair, side * 0.141, 1.692, 0.088, 0.021, 0.09, 0.038, true)
+    torso.orb(hair, side * 0.063, 1.725, 0.184, 0.024, 0.012, 0.009, true)
+    torso.orb(hair, side * 0.066, 1.758, 0.179, 0.042, 0.009, 0.011, true)
+    torso.box(coat, side * 0.074, 1.42, 0.168, 0.089, 0.119, 0.068, 0, -0.31, side * 0.49)
+  }
+  for (let k = 0; k < 4; k++)
+    torso.orb('#d3bf9f', 0, 1.05 + k * 0.09, 0.245 + k * 0.006, 0.012, 0.012, 0.013)
   const arms: T.Mesh[] = [],
     legs: T.Mesh[] = []
   for (const s of [-1, 1]) {
     const arm = new Model()
-      .cyl(coat, 0, -0.171, 0, 0.112, 0.362, 0.12)
-      .cyl(skin, 0, -0.444, 0.077, 0.088, 0.31, 0.092, 7, 0, -0.59)
-      .orb('#1e202b', 0, -0.59, 0.176, 0.124, 0.149, 0.127)
+      .cyl(coat, 0, -0.171, 0, 0.088, 0.362, 0.103)
+      .cyl(skin, 0, -0.444, 0.077, 0.061, 0.31, 0.078, 7, 0, -0.59)
+      .orb(skin, 0, -0.59, 0.176, 0.082, 0.103, 0.082, true)
       .mesh()
-    arm.position.set(s * 0.307, 1.39, 0)
+    arm.position.set(s * 0.274, 1.39, 0)
     root.add(arm)
     arms.push(arm)
     const leg = new Model()
@@ -49,6 +68,7 @@ function rival(scene: T.Scene, i: number) {
   }
   const body = torso.mesh()
   root.add(body, shade(1.95, 1.37))
+  const costume = [...root.children]
   scene.add(root)
   const hp = new T.Group()
   const bar = new T.Mesh(new T.PlaneGeometry(1.04, 0.072), new T.MeshBasicMaterial({ color: '#ff4730' }))
@@ -66,6 +86,7 @@ function rival(scene: T.Scene, i: number) {
   root.visible = false
   return {
     root,
+    costume,
     p: root.position,
     arms,
     legs,
@@ -90,6 +111,8 @@ export function brawl(
   hud: ReturnType<typeof dashboard>,
   audio: ReturnType<typeof sound>,
   fx: ReturnType<typeof reactions>,
+  road: Street,
+  onAssault: () => void,
 ) {
   const { pos, c, actor } = p,
     { h, tell } = hud
@@ -105,7 +128,18 @@ export function brawl(
     .box('#ff8547', 0, 0.219, 0.13, 0.152, 0.414, 0.056)
     .cyl('#36ddf6', 0, 0.458, 0.045, 0.069, 0.092)
     .mesh()
-  for (const weapon of [bat, gun]) {
+  const rod = new Model()
+    .cyl('#808888', 0, 0.36, 0, 0.034, 1.18, 0.038, 12)
+    .cyl('#343131', 0, -0.02, 0, 0.041, 0.29)
+    .mesh()
+  const carbine = new Model()
+    .box('#242c31', 0, 0.245, 0.05, 0.127, 0.89, 0.169)
+    .cyl('#1d2324', 0, 0.765, 0.05, 0.053, 0.32)
+    .box('#b85224', 0, 0.32, -0.069, 0.089, 0.15, 0.215)
+    .box('#344553', 0, 0.24, 0.179, 0.083, 0.18, 0.09)
+    .mesh()
+  const tools = [bat, gun, rod, carbine]
+  for (const weapon of tools) {
     actor.arms[0].add(weapon)
     weapon.position.set(0, -0.62, 0.126)
     weapon.visible = false
@@ -122,7 +156,17 @@ export function brawl(
     scene.add(mesh)
     return mesh
   })
-  const state = { active: false, hp: 100, wave: 1, weapon: 0, ammo: 8, combo: 0, best: 0, kos: 0 }
+  const state = {
+    active: false,
+    arena: false,
+    hp: 100,
+    wave: 1,
+    weapon: 0,
+    ammo: 8,
+    combo: 0,
+    best: 0,
+    kos: 0,
+  }
   let wait = 0,
     hit = 0,
     invuln = 0,
@@ -135,11 +179,76 @@ export function brawl(
     impact = new T.Vector3(),
     press = false
   const origin = { x: 0, z: 0 }
+  const pedestrians = new Map<(typeof crew)[number], Person>()
+  let driver: Car | undefined
+  function release(e: (typeof crew)[number]) {
+    const n = pedestrians.get(e)
+    if (n) {
+      n.engaged = false
+      if (!e.life) n.recover = 15
+      pedestrians.delete(e)
+    }
+    e.costume.forEach((o) => (o.visible = true))
+    e.life = 0
+    e.root.visible = false
+  }
+  function prepare(e: (typeof crew)[number], q: Point) {
+    e.p.set(q.x, 0, q.z)
+    e.life = e.maxLife = 90
+    e.delay = 0.55
+    e.wind = e.stun = e.down = e.stride = 0
+    e.root.rotation.set(0, bearing(q, pos), 0)
+    e.root.scale.setScalar(1)
+    e.root.visible = true
+    e.warning.visible = false
+  }
+  function challenge(car: Car) {
+    if (driver || state.arena || pedestrians.size) {
+      tell(h('Finish this fight first', 'पहले यह लड़ाई खत्म करें'))
+      return
+    }
+    const b = trafficBox(car)
+    const obstacles = [...p.parked(), p.bounds(), ...road.cars.filter((v) => !v.hidden).map(trafficBox)]
+    // Offer the closest clear space beside a door, including front/rear approaches.
+    const door = [-1, 1]
+      .flatMap((side) =>
+        [0.23, -0.55, 0.83].map((f) =>
+          offset(offset(car, car.yaw, f * b.l), car.yaw + (side * Math.PI) / 2, b.w + 0.57),
+        ),
+      )
+      .sort((a, b) => dist(a, pos) - dist(b, pos))
+      .find((q) => {
+        const foot = box(q, 0, 'foot')
+        const d = dist(pos, q),
+          yaw = bearing(pos, q)
+        if (contact({ ...offset(pos, yaw, d / 2), yaw, w: 0.05, l: d / 2 }, b)) return false
+        return (
+          ![...p.near(q), ...obstacles].some((o) => contact(foot, o)) &&
+          cast(pos, bearing(pos, q), dist(pos, q), walls, 0.08) >= dist(pos, q)
+        )
+      })
+    if (!door) {
+      tell(h('Move beside the door', 'दरवाज़े के पास जाएँ'))
+      return
+    }
+    if (!state.active) start()
+    driver = car
+    car.held = true
+    car.speed = car.wait = 0
+    prepare(crew[0], door)
+    c.yaw = c.heading = bearing(pos, door)
+    tell(h('Driver stopped  ·  Win to take the ride', 'चालक रुका  ·  हराकर गाड़ी लें'), 2400)
+  }
   function clear() {
+    if (driver && !driver.unlocked) driver.held = false
+    driver = undefined
+    state.arena = false
+    $('hud').classList.remove('street')
     state.active = false
     press = false
-    crew.forEach((e) => (e.root.visible = false))
-    bat.visible = gun.visible = trace.visible = false
+    crew.forEach(release)
+    tools.forEach((o) => (o.visible = false))
+    trace.visible = false
     sparks.forEach((s) => (s.visible = false))
     $('hud').classList.remove('fighting')
     $('battle').hidden = true
@@ -164,8 +273,12 @@ export function brawl(
       e.p.set(q.x, 0, q.z)
     })
   }
-  function start() {
+  function start(arena = false) {
     if (p.ride()) {
+      if (!arena && Math.abs(c.speed) > 2) {
+        tell(h('Stop to get out', 'उतरने के लिए रुकें'))
+        return
+      }
       p.ride().state.speed = c.speed = 0
       if (!p.interact()) {
         tell(h('Find open space', 'खुली जगह ढूँढें'))
@@ -178,12 +291,13 @@ export function brawl(
     )
     const free = angles.find((a) => [-0.34, 0, 0.34].every((b) => cast(pos, a + b, 9, walls, 0.5) > 7))
     c.first = false
-    c.yaw = c.heading = free ?? c.yaw
+    if (arena) c.yaw = c.heading = free ?? c.yaw
     c.pitch = 0.18
     origin.x = pos.x
     origin.z = pos.z
     Object.assign(state, {
       active: true,
+      arena,
       hp: 100,
       wave: 1,
       weapon: 0,
@@ -195,6 +309,14 @@ export function brawl(
     wait = hit = invuln = attack = guard = reload = flash = chain = spawn = 0
     $('hud').classList.add('fighting')
     $('battle').hidden = false
+    $('hud').classList.toggle('street', !arena)
+    if (!arena) {
+      tell(
+        h('Face a target to strike  ·  Tap weapon to switch', 'सामने वार करें  ·  हथियार बदलने के लिए टैप करें'),
+        2000,
+      )
+      return
+    }
     wave()
     tell(h('Red ring? Tap Block to counter.', 'लाल घेरा दिखते ही रोकें।'), 2000)
     fx.play(4)
@@ -218,13 +340,15 @@ export function brawl(
     )
     fx.play(win ? 1 : 2)
   }
-  function change() {
+  function change(slot?: number) {
     if (!state.active) return
-    state.weapon = (state.weapon + 1) % weapons.length
+    trace.visible = false
+    state.weapon = slot ?? (state.weapon + 1) % weapons.length
     attack = 0
     wait = Math.max(wait, 0.14)
     audio.ui()
   }
+  const isRanged = () => state.weapon === 2 || state.weapon === 4
   function tick(fire: boolean, block: boolean) {
     if (!state.active) return
 
@@ -236,13 +360,13 @@ export function brawl(
     chain -= step
     if (chain <= 0) state.combo = 0
     if (reload > 0 && (reload -= step) <= 0) state.ammo = 8
-    if (dist(pos, origin) > 48) {
+    if ((state.arena && dist(pos, origin) > 48) || (driver && dist(pos, driver) > 16)) {
       clear()
       tell(h('Left the fight', 'लड़ाई छोड़ दी'))
       return
     }
     const w = weapons[state.weapon],
-      ranged = state.weapon === 2
+      ranged = isRanged()
     guard = block ? guard + step : 0
     if (spawn > 0) {
       spawn -= step
@@ -256,7 +380,18 @@ export function brawl(
         wave()
       }
     }
-    const solid = [...p.parked(), p.bounds()]
+    const solid = [
+      ...p.parked(),
+      ...road.cars.filter((v) => !v.hidden && dist(v, pos) < 44).map(trafficBox),
+    ]
+    const visible = (q: Point) => {
+      const d = dist(pos, q),
+        a = bearing(pos, q)
+      if (cast(pos, a, d, walls, 0.1) < d) return false
+      const ray = { ...offset(pos, a, d * 0.5), w: 0.04, l: d * 0.5, yaw: a }
+      return !solid.some((o) => contact(ray, o))
+    }
+    const obstacles = [...solid, p.bounds()]
     let enemy: (typeof crew)[number] | undefined,
       score = Infinity
     for (const [index, e] of crew.entries()) {
@@ -273,12 +408,17 @@ export function brawl(
       e.stun -= step
       e.delay -= step
       e.root.rotation.y = a
-      if (e.stun <= 0) {
+      const passive = !state.arena && e.life === e.maxLife
+      if (pedestrians.has(e) && d > 42) {
+        release(e)
+        continue
+      }
+      if (!passive && e.stun <= 0) {
         if (e.wind > 0) {
           e.wind -= step
           if (e.wind <= 0) {
             e.delay = 1.24 + index * 0.11
-            if (d < 2.32 && invuln <= 0) {
+            if (d < 2.32 && invuln <= 0 && (state.arena || visible(e.p))) {
               if (guard && guard < 0.38) {
                 e.stun = 1.25
                 e.life = Math.max(1, e.life - 32)
@@ -319,28 +459,72 @@ export function brawl(
         }
       }
       const b = box(e.p, 0, 'foot')
-      sweep(b, 0, 0, p.near, solid)
+      sweep(b, 0, 0, p.near, obstacles)
       e.p.x = b.x
       e.p.z = b.z
       e.body.rotation.z = e.wind > 0 ? -0.12 : Math.sin(e.stride * 2) * 0.026
-      if (d < 2.3 && Math.abs(delta(a + Math.PI, c.yaw)) > 1.7) c.yaw += delta(a + Math.PI, c.yaw) * 0.022
+      if (!passive && d < 2.3 && Math.abs(delta(a + Math.PI, c.yaw)) > 1.7)
+        c.yaw += delta(a + Math.PI, c.yaw) * 0.022
       e.warning.visible = e.wind > 0
       e.arms[0].rotation.x = e.wind > 0 ? -2.46 : e.delay > 1.15 ? -1.41 : -0.63
       e.arms[1].rotation.x = -0.96
       e.legs[0].rotation.x = Math.sin(e.stride) * 0.47
       e.legs[1].rotation.x = -e.legs[0].rotation.x
       e.body.rotation.x = e.stun > 0 ? -0.21 : 0
-      e.hp.visible = true
+      if (passive) e.arms.forEach((arm) => (arm.rotation.x = 0))
+      const n = pedestrians.get(e)
+      if (n) {
+        n.dx += e.p.x - n.x
+        n.dz += e.p.z - n.z
+        n.x = e.p.x
+        n.z = e.p.z
+        n.facing = a
+        n.phase = e.stride
+        n.punch = e.arms[0].rotation.x
+      }
+      e.hp.visible = !passive
       e.bar.scale.x = e.life / e.maxLife
       e.bar.position.x = (e.life / e.maxLife - 1) * 0.52
       e.hp.rotation.y = c.yaw + Math.PI - a
       const v = d + Math.abs(delta(a + Math.PI, c.yaw)) * 0.55
-      if (v < score && d <= w.reach && cast(pos, a + Math.PI, d, walls, 0.1) >= d) {
+      if (
+        v < score &&
+        d <= w.reach &&
+        (state.arena
+          ? cast(pos, a + Math.PI, d, walls, 0.1) >= d
+          : Math.abs(delta(a + Math.PI, c.yaw)) < (ranged ? 0.55 : 1.53) && visible(e.p))
+      ) {
         score = v
         enemy = e
       }
     }
     if ((fire || press) && wait <= 0 && !block && (!ranged || reload <= 0)) {
+      if (!state.arena && !enemy && !driver) {
+        const e = crew.find((o) => !o.root.visible)
+        let target: Person | undefined
+        if (e)
+          for (const n of road.pedestrians.people) {
+            if (n.engaged || n.recover > 0) continue
+            const d = dist(n, pos),
+              angle = Math.abs(delta(bearing(pos, n), c.yaw))
+            if (
+              d > w.reach ||
+              angle > (ranged ? Math.min(0.53, 0.12 + 1 / d) : 1.17) ||
+              d + angle * 3 >= score ||
+              !visible(n)
+            )
+              continue
+            target = n
+            score = d + angle * 3
+          }
+        if (e && target) {
+          target.engaged = true
+          pedestrians.set(e, target)
+          prepare(e, target)
+          e.costume.forEach((o) => (o.visible = false))
+          enemy = e
+        }
+      }
       wait = w.interval
       attack = w.interval * 0.8
       audio.strike(ranged, !!enemy)
@@ -349,11 +533,19 @@ export function brawl(
         const a = bearing(pos, enemy.p)
         c.heading = a
         if (ranged) c.yaw += delta(a, c.yaw) * 0.32
+        if (!state.arena && enemy.life === enemy.maxLife) {
+          onAssault()
+          fx.play(5)
+        }
         enemy.life = Math.max(0, enemy.life - w.damage)
         enemy.stun = ranged ? 0.09 : 0.29
         enemy.wind = 0
         enemy.delay = Math.max(0.32, enemy.delay)
-        const q = offset(enemy.p, a, Math.min(cast(enemy.p, a, 0.57, walls, 0.4), ranged ? 0.07 : 0.34))
+        const q = offset(
+          enemy.p,
+          a,
+          Math.min(cast(enemy.p, a, 0.57, walls, 0.4), ranged ? 0.07 : state.arena ? 0.34 : 0.084),
+        )
         enemy.p.x = q.x
         enemy.p.z = q.z
         state.combo++
@@ -363,11 +555,18 @@ export function brawl(
           state.kos++
           enemy.hp.visible = false
           enemy.warning.visible = false
+          if (pedestrians.has(enemy)) release(enemy)
+          if (driver) {
+            driver.unlocked = true
+            driver = undefined
+            fx.play(6)
+            tell(h('Driver down  ·  Take ride (E)', 'चालक हारा  ·  गाड़ी लें (E)'), 3000)
+          }
         }
         flash = 0.22
         impact.copy(enemy.p)
         impact.y = 1.36
-        if (!crew.some((e) => e.life > 0)) spawn = 1.24
+        if (state.arena && !crew.some((e) => e.life > 0)) spawn = 1.24
       }
       if (ranged) {
         const q = enemy?.p || offset(pos, c.yaw, w.reach),
@@ -387,10 +586,13 @@ export function brawl(
     actor.arms[0].rotation.x = block ? -2.08 : ranged ? -1.4 - swing * 0.27 : -0.61 - swing * 1.31
     actor.arms[1].rotation.x = block ? -2.09 : -0.79
     bat.visible = state.weapon === 1
-    gun.visible = ranged
+    gun.visible = state.weapon === 2
+    rod.visible = state.weapon === 3
+    carbine.visible = state.weapon === 4
     bat.rotation.x = 1.08 + swing * 1.64
     bat.rotation.z = 0.75
-    gun.rotation.x = Math.PI
+    rod.rotation.copy(bat.rotation)
+    gun.rotation.x = carbine.rotation.x = Math.PI
     sparks.forEach((s, i) => {
       s.visible = flash > 0
       if (!s.visible) return
@@ -407,9 +609,8 @@ export function brawl(
   function draw() {
     if (!state.active) return
     $('battle').textContent =
-      h('Round ', 'दौर ') +
-      state.wave +
-      '/3   ·   ♥ ' +
+      (state.arena ? h('Round ', 'दौर ') + state.wave + '/3   ·   ' : '') +
+      '♥ ' +
       state.hp +
       '   ·   ' +
       state.kos +
@@ -417,15 +618,16 @@ export function brawl(
       (state.combo > 1 ? '   ×' + state.combo : '')
     $('weapon').textContent =
       weapons[state.weapon].name[document.documentElement.lang === 'hi' ? 1 : 0] +
-      (state.weapon === 2 ? ' ' + (reload > 0 ? '…' : state.ammo + '/8') : '') +
+      (isRanged() ? ' ' + (reload > 0 ? '…' : state.ammo + '/8') : '') +
       ' ⇄'
-    $('attack').textContent = state.weapon === 2 ? h('Fire', 'चलाएँ') : h('Hit', 'वार')
+    $('attack').textContent = isRanged() ? h('Fire', 'चलाएँ') : h('Hit', 'वार')
     $('guard').textContent = h('Block', 'रोकें')
     $('battle').style.background = hit > 0 ? '#ad2929' : guard ? '#007a71' : '#152132ee'
   }
   const bodies = () =>
     state.active ? crew.filter((e) => e.life > 0).map((e) => box(e.p, 0, 'foot')) : []
   return {
+    challenge,
     bodies,
     state,
     tick,

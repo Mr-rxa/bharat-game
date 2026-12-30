@@ -1,3 +1,4 @@
+import { architecture, elevations, landmarks } from './architecture'
 import { clearRoad, verge, poles } from './roads'
 import * as T from 'three'
 import { paint, Model, batch, place, shade } from '../core/model'
@@ -52,12 +53,20 @@ export function terrain(c: CanvasRenderingContext2D, radar = false) {
   }
 }
 
-export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) {
+export function buildCity(scene: T.Scene, shops: T.Texture, leafMap: T.Texture, stone: T.Texture) {
+  const atlas = elevations(shops, stone)
+  const local = architecture(scene)
   const fixtures: Wall[] = []
   function solid(p: Point, w: number, d = w, a = 0) {
     fixtures.push({ x: p.x, z: p.z, w, d, a, h: 2.5 })
   }
   for (const p of poles.values()) solid(p, 0.26)
+  const entrances: Point[] = []
+  const flag = landmarks(scene, (p, w, d, a) => {
+    solid(p, w, d, a)
+    entrances.push(p)
+  })
+  const reserved = (p: Point, margin: number) => entrances.some((q) => dist(p, q) < margin)
   const walls: Wall[] = [],
     rand = rng(1729)
   const ground = new T.Mesh(
@@ -133,10 +142,10 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
     )
   }
   const tones = ['#fff9e8', '#cf9782', '#e0d3b0', '#aec2bd', '#e8a675', '#a7a4ae', '#fff6e9']
-  for (const [levels, ...pts] of map.blocks) {
+  for (const [id, [levels, ...pts]] of map.blocks.entries()) {
     const cp = Math.hypot(pts[0] - 19, pts[1] - 9) < 356
     const color = new T.Color(cp ? '#fffcf3' : tones[Math.floor(rand() * tones.length)])
-    const height = Math.max(7.9, levels * 3.76 + 1)
+    const height = local.height(id) || Math.max(8.42, levels * 3.55 + 1.38)
     for (let j = 0; j < pts.length; j += 2) {
       const end = (j + 2) % pts.length,
         x = pts[j],
@@ -154,19 +163,21 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
       const key = Math.floor(mx / 125) + ',' + Math.floor(mz / 125)
       if (!sectors.has(key)) sectors.set(key, { v: [], uv: [], colors: [] })
       const sector = sectors.get(key)!
-      const count = Math.max(1, Math.round(len / 9))
+      const count = Math.max(1, Math.round(len / 8.5))
       placeLong(cornice, mx, height, mz, a, len + 0.12)
       if (cp && len > 3) placeLong(arch, mx + nx * 1.26, 0, mz + nz * 1.26, a, len + 0.18)
       for (let k = 0; k < count; k++) {
         const l = k / count,
           r = (k + 1) / count
-        const shop = Math.floor(rand() * 8),
-          u = (shop % 4) / 4,
-          v = 1 - Math.floor(shop / 4) / 2
-        const rows = Math.max(1, levels - 1)
+        const shop = Math.floor(rand() * 8)
+        local.bay(id, x + dx * (l + r) * 0.5, z + dz * (l + r) * 0.5, a, len / count, height, cp, shop)
+        const rows = Math.max(2, levels)
         for (let row = 0; row < rows; row++) {
-          const low = row === 0 ? 0 : height - (rows - row) * 3.76,
-            high = height - (rows - row - 1) * 3.76
+          const low = row === 0 ? 0 : 4.38 + ((height - 4.38) * (row - 1)) / (rows - 1),
+            high = 4.38 + ((height - 4.38) * row) / (rows - 1)
+          const cell = row === 0 ? shop : levels >= 6 ? 12 + (id % 4) : 8 + ((id + Math.floor(k / 4)) % 4)
+          const left = (cell % 4) / 4,
+            top = 1 - Math.floor(cell / 4) / 4
           for (const [t, y, q, b] of [
             [l, low, 1, 0],
             [r, low, 0, 0],
@@ -176,7 +187,7 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
             [l, low, 1, 0],
           ]) {
             sector.v.push(x + dx * t, y, z + dz * t)
-            sector.uv.push(u + 0.002 + 0.246 * q, v - 0.003 - (b ? 0 : row === 0 ? 0.493 : 0.19))
+            sector.uv.push(left + 0.002 + 0.246 * q, top - 0.004 - (b ? 0 : 0.241))
             sector.colors.push(color.r, color.g, color.b)
           }
         }
@@ -194,6 +205,7 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
       }
     }
   }
+  local.complete()
   for (const { v, uv, colors } of sectors.values()) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
@@ -261,6 +273,10 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
     if (!clearRoad(p, 2.45)) return
     const o = trees[Math.floor(rand() * trees.length)],
       s = 0.67 + rand() * 0.66
+    if (reserved(p, 5.65)) {
+      rand()
+      return
+    }
     solid(p, 0.63 * s)
     place(o, o.count++, p.x, 0, p.z, rand() * 6, s)
     place(dark, dark.count++, p.x, 0.03, p.z, 0, s)
@@ -300,7 +316,7 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
         if (rand() > 0.49) tree(offset(m, angle + Math.PI / 2, side * (w / 2 + 3 + rand() * 2)))
         if (rand() > 0.68) {
           const q = offset(a, angle + Math.PI / 2, side * (w / 2 + 0.93))
-          if (clearRoad(q, 0.52)) {
+          if (!reserved(q, 4.75) && clearRoad(q, 0.52)) {
             solid(q, 0.27)
             lanterns.push(offset(q, angle - (side * Math.PI) / 2, 1.89))
             place(lamp, lamp.count++, q.x, 0, q.z, angle - (side * Math.PI) / 2)
@@ -351,14 +367,10 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
   for (let i = 0; i < 352; i++) {
     if (i % 44 < 5) continue
     const ang = (i * TAU) / 352
-    if (clearRoad({ x: 19 + Math.sin(ang) * 110, z: 9 + Math.cos(ang) * 110 }, 1.12))
+    const pt = { x: 19 + Math.sin(ang) * 110, z: 9 + Math.cos(ang) * 110 }
+    if (!reserved(pt, 5.4) && clearRoad(pt, 1.12))
       place(fence, fence.count++, 19 + Math.sin(ang) * 110, 0, 9 + Math.cos(ang) * 110, ang)
   }
-  const flag = new Model().cyl('#ddd6c0', 19, 24, 9, 0.26, 48, 0.14)
-  for (const [i, col] of ['#ed8328', '#fff7ee', '#208345'].entries())
-    flag.box(col, 26.5, 46.75 - i * 2.5, 9, 15, 2.5, 0.07)
-  flag.cyl('#273d73', 26.5, 44.25, 9, 0.93, 0.1, 0.93, 24, 0, Math.PI / 2)
-  scene.add(flag.mesh())
   const billboard = (x: number, z: number, a: number, text: string, sub: string, color: string) => {
     const tex = paint(768, 256, (c) => {
       c.fillStyle = color
@@ -383,7 +395,7 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
     for (const s of [-2, 2]) frame.cyl('#565865', s, 1.47, 0, 0.08, 2.95)
     group.add(frame.mesh())
     const q = verge({ x, z }, 2.65)
-    if (!q) return
+    if (!q || reserved(q, 6.5)) return
     for (const side of [-2, 2]) solid(offset(q, a + Math.PI / 2, side), 0.19)
     group.position.set(q.x, 0, q.z)
     group.rotation.y = a
@@ -423,7 +435,7 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
       r = k % 3 === 0 ? 142 : 139
     if (k % 7 > 2) continue
     const p = { x: 19 + Math.sin(a) * r, z: 9 + Math.cos(a) * r }
-    if (!clearRoad(p, 2.42)) continue
+    if (reserved(p, 7) || !clearRoad(p, 2.42)) continue
     solid(p, 3.03, 1.55, a)
     const o = stalls[k % 3]
     place(o, o.count++, p.x, 0, p.z, a + Math.PI)
@@ -434,5 +446,5 @@ export function buildCity(scene: T.Scene, atlas: T.Texture, leafMap: T.Texture) 
   billboard(-121, 34, Math.PI, 'मेट्रो', 'METRO     ↘', '#a33029')
   billboard(-66, -113, 0, 'राजीव चौक', 'METRO     ↘', '#ad3128')
   billboard(142, 79, Math.PI, 'बाहरी वृत्त', 'OUTER CIRCLE   ↑', '#105f59')
-  return { ground, walls, fixtures, lanterns }
+  return { ground, walls, fixtures, lanterns, flag, atlas }
 }

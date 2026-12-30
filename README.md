@@ -6,21 +6,22 @@
 
 ![Dilli LX on Inner Circle at sunset](docs/qa/InnerCircle.jpg)
 
-Choose **Play Delhi** to start free roam in Connaught Place. New players start in a Dilli LX sedan. Your previous vehicle selection carries over. Try **Fight** immediately, open **Events → Ring duel** or use **Events → Change ride** for the garage. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. The shops, signs, people, skyline and traffic are stylized. Geography is simplified for play. Do not use game routes for real navigation.
+Choose **Play Delhi** to start free roam in Connaught Place. New players start in a Dilli LX sedan. Your previous vehicle selection carries over. Use **Weapons** on foot or choose **Events → Arena** to start a match. **Events → Ring duel** starts a race. The district covers roughly 3.3 km² around Rajiv Chowk. Roads and buildings use [OpenStreetMap](https://www.openstreetmap.org/copyright) data © OpenStreetMap contributors. Look for the numbered Rajiv Chowk Metro entrances, Central Park flagpole and shop names from the map. The game reconstructs façades, estimates missing heights and shifts some entrances and signs to keep the roads clear. Do not use game routes for real navigation.
 
 | In Delhi | Keyboard | Touch |
 | --- | --- | --- |
 | Drive | WASD or arrows | Left and right arrows steer. Hold the gold pedal for gas. The other pedal brakes, then reverses. |
 | Walk | WASD or arrows | Left stick |
 | Nitro | Hold N | Hold N₂O |
-| Street fight | F | Fight |
-| Strike, guard, switch weapons | Hold X, hold C, tap Q | Hit or Fire, Block, weapon button |
+| Ready or holster weapons | F | Weapons or Holster |
+| Strike, guard, switch weapons | Hold X, hold C, tap Q or 1–5 | Hit or Fire, Block, weapon button |
 | First person or chase | V | 1P / 3P |
 | Look around | Drag, R to reset | Swipe |
 | Events | J | Events |
 | GPS and Google Street View | M | Tap the minimap |
 | Garage and upgrades | G | Pause, then Garage |
 | Exit or board a ride | E while stopped | Exit or Ride |
+| Take over a traffic vehicle | E near a slow driver, E again after winning | Stop driver, then Take ride |
 | Drift or jump | Space | Drift or Jump |
 | Run on foot | Shift | Run |
 | Horn | H | Tap the speed readout |
@@ -28,7 +29,7 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 
 **Try the cockpit.** In Play Delhi, use **1P** or **V** in the Dilli LX, Highway SUV or Aravali 4×4. Look around by dragging. The steering wheel and digital speedometer follow your inputs and car speed. Rotate to landscape on Balanced or High to see behind you in the live mirror. Use **3P** or **V** to return to the chase camera.
 
-[Driver’s seat](docs/qa/Cockpit.jpg) · [Phone view](docs/qa/PortraitDrive.jpg) · [Previous street view](docs/qa/Delhi.jpg)
+[Rajiv Chowk Gate 2](docs/qa/RajivChowk.jpg) · [Driver encounter](docs/qa/Driver.jpg) · [Driver’s seat](docs/qa/Cockpit.jpg) · [Phone view](docs/qa/PortraitDrive.jpg) · [Previous street view](docs/qa/Delhi.jpg)
 
 **Choose a ride.** The garage now offers the Deccan 350 motorcycle alongside the City scooter, Delhi auto, Dilli LX sedan, Highway SUV and Aravali 4×4. These are original models with distinct dimensions, acceleration, turning and grip. Wear survives reloading. Repair all costs ₹100 and restores the entire fleet. The speed display shows the arcade speed limit and turns red when you exceed it.
 
@@ -40,19 +41,23 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 | Driving against a marked one-way direction for 1.5 seconds | ₹100 |
 | Exceeding 70 km/h for two seconds | ₹75 |
 
-[Patrols](docs/qa/Patrol.jpg) can approach from in front and behind. Higher wanted levels can bring two additional SUVs from side roads. Break contact for five seconds after the initial chase to escape.
+In free roam, crashes, missed swings and traffic fines leave the wanted level unchanged. Landing the first hit on a person can trigger a pursuit. You can also choose **Lose the tail** to begin a chase directly. [Patrols](docs/qa/Patrol.jpg) can approach from in front and behind. Higher wanted levels can bring two additional SUVs from side roads. Break contact for five seconds after the initial chase to escape.
 
 **Explore.** Tap a road on the large map to set a waypoint. Follow the gold chevrons. The external Google Street View link uses the simulated position and camera bearing. Imagery availability varies. No Google imagery is embedded. The game does not request your physical location.
 
-**Earn cash.** Discover marked destinations for ₹75 each after your starting point. Chain a drift for more than six metres and straighten out without crashing to bank a bonus. Take a slow traffic vehicle on foot with E when no parked ride is closer. Patrols will chase you. Keep moving until you lose them.
+**Earn cash.** Discover marked destinations for ₹75 each after your starting point. Chain a drift for more than six metres and straighten out without crashing to bank a bonus.
 
-**Street fight.** Start anywhere with space, after ending any active event and losing police attention. The three rounds bring two, three and four rivals. Fists are quick, the cricket bat reaches farther and a paint pistol has eight shots per reload. You automatically target a nearby opponent with a clear line of sight. Tap Block as the red ring appears for a counter. Leave ends the fight. Later victories increase difficulty and rewards. A win pays at least ₹600.
+**On foot.** F readies your weapons. Press 1 for fists, 2 for the cricket bat, 3 for the paint pistol, 4 for a steel rod or 5 for the automatic paint carbine. Both paint weapons share an eight-shot magazine and reload automatically. Face someone and press X to strike. Pedestrians keep walking until you hit them. Tap Block as the red ring appears to counter.
+
+**Take a ride.** On foot in free roam, approach slow traffic and tap **Stop driver** or press E. The driver gets out and waits. Defeat them and tap **Take ride** or press E near the vehicle. You can drive off during a pursuit. This replaces the matching vehicle in your six-ride fleet. Damage and upgrades carry over. Traffic paint lasts until you change the paint or reload. Holster before defeating the driver to let the vehicle go.
+
+**Arena.** Select Events → Arena for three rounds of two, three and four opponents. F exits the match. Later victories increase difficulty and rewards. A win pays at least ₹600.
 
 **Ring duel.** A closed-course one-lap race starts on Inner Circle. Pass under the twelve gold gates in order before the red rival finishes. A win pays ₹1,100. Your personal best is stored. In the garage, Car colours unlocks gold for a race win, pink for a fight win and jade for discovering all eleven landmarks.
 
 **Other events.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
 
-**Sound.** The 18+ mode mixes two English reactions with strong language into crash and defeat events. The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. Clean uses the Hindi recordings and leaves out the English profanity. Choose files you have rights to, up to 2 MB. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
+**Sound.** The 18+ mode mixes two English reactions with strong language into crash and defeat events. The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. Clean uses the Hindi recordings and leaves out the English profanity. Choose files you have rights to, up to 2 MB. The nine slots cover crashes, wins, losses, pursuits, starts, first hits, defeated drivers, nitro and the final race gate. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
 
 ## Monsoon Circle story
 
