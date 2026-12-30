@@ -1,4 +1,5 @@
-import { reactions } from './audio/reactions'
+import { performanceMode } from './core/performance'
+import { reactions, moments } from './audio/reactions'
 import { route } from './missions/navigate'
 import { monsoon, climate, surfaces } from './weather'
 import { sound } from './audio'
@@ -52,27 +53,21 @@ export async function start(
     hud = interfaceLayer(scene, player, state, settings, police)
   const weather = climate(scene, sun, hemi, ground, renderer, maps)
   const hi = hud.hi
-  const fx = reactions(settings, (s) => hud.notify(s, 2.5))
+  const fx = reactions(settings, (s) => hud.notify(s, 2.5), audio.context)
+  const detect = moments()
   let time = 0,
     playing = false,
     lastSave = 0,
     started = false
   const debug = import.meta.env.DEV && new URLSearchParams(location.search).has('qa')
+  const perf = performanceMode(settings, renderer)
   function apply() {
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(
-      Math.min(
-        devicePixelRatio,
-        [0.67, 1, 1.5][settings.quality],
-        Math.sqrt(2350000 / (innerWidth * innerHeight)),
-      ),
-    )
-    renderer.setSize(innerWidth, innerHeight)
-    renderer.shadowMap.enabled = settings.quality !== 0
-    renderer.shadowMap.needsUpdate = true
+    perf.apply()
     c.level = state.level
     audio.volume()
+    fx.volume()
     if (!playing && document.getElementById('hud')?.hidden) renderer.render(scene, camera)
   }
   apply()
@@ -100,6 +95,7 @@ export async function start(
   function play() {
     $('overlay').hidden = true
     $('hud').hidden = false
+    fx.stop()
     audio.start()
     audio.ui()
     playing = true
@@ -154,7 +150,7 @@ export async function start(
     play()
     hud.notify(hi('Move to an open spot to switch.', 'गाड़ी बदलने के लिए खुली जगह जाएँ।'))
   }
-  const menus = dialogs(settings, state, play, switchRide, depot, save, apply, home)
+  const menus = dialogs(settings, state, play, switchRide, depot, save, apply, home, fx)
   function enter() {
     if (!player.interact())
       hud.notify(hi('Stop beside a parked ride to board or exit.', 'बैठने या उतरने के लिए गाड़ी के पास रुकें।'), 2)
@@ -183,17 +179,29 @@ export async function start(
   function tick() {
     if (!playing) return
     const k = keys.read()
-    player.move(k.up, k.side, k.fast, k.jump, monsoon(time), [
+    const vehicles = [
       ...road.cars.map((v, i) => box(v, v.a + (v.dir * Math.PI) / 2, (i % 5) % 2 ? 'auto' : 'suv')),
       ...police.boxes(),
-    ])
+    ]
+    player.move(k.up, k.side, k.fast, k.jump, monsoon(time), vehicles)
     time += step
 
     road.step(time, [pos, ...player.rides.map((r) => r.p)])
+    const seen = fx.enabled()
+      ? detect(
+          player.bounds(),
+          pos.y,
+          !!player.ride(),
+          c.speed,
+          c.impact,
+          police.h.level,
+          vehicles,
+          npc.people,
+        )
+      : undefined
     npc.update(pos, c.speed, road.cars)
     if (c.impact) {
       audio.hit()
-      fx.play(0)
     }
     const chase = police.update(player, time)
     if (chase === 'fine') {
@@ -213,8 +221,9 @@ export async function start(
     else if (event) {
       stop()
       menus.milestone(event, tip)
-      fx.play(event === 'timeout' ? 2 : 1)
+      void fx.play(event === 'timeout' ? 'fail' : 'pass')
     }
+    if (seen) void fx.play(seen)
     if (event || time - lastSave >= 6) save()
   }
   function render(dt: number) {
@@ -227,8 +236,8 @@ export async function start(
       sun.target.position.copy(pos)
       renderer.shadowMap.needsUpdate = true
     }
-    lod(camera)
-    weather.update(camera, time, settings.quality)
+    lod(camera, false, perf.quality())
+    weather.update(camera, time, perf.quality())
     audio.tick(
       c.speed,
       c.mounted,
@@ -245,6 +254,7 @@ export async function start(
     const dt = Math.max(0, Math.min(0.15, (t - prev) / 1000))
     prev = t
     if (playing) {
+      perf.frame(t)
       acc += dt
       while (acc >= step) {
         tick()

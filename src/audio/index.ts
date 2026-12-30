@@ -30,10 +30,17 @@ export function sound(settings: Settings) {
     src.start()
     return g
   }
+  let active = false
+  function unlock() {
+    if (!window.AudioContext) return
+    ac ??= new AudioContext()
+    if (ac.state === 'suspended') void ac.resume().catch(() => {})
+  }
   function start() {
     if (!window.AudioContext) return
-    if (!ac) {
-      ac = new AudioContext()
+    unlock()
+    active = true
+    if (!master) {
       master = gain(settings.volume * 0.006, ac.destination)
       engine = ac.createOscillator()
       engine.type = 'triangle'
@@ -46,14 +53,13 @@ export function sound(settings: Settings) {
       water = hiss(3700, 0.04)
       people = hiss(665, 0.045)
     }
-    void ac.resume()
     volume()
   }
   function volume() {
-    if (master) master.gain.setTargetAtTime(settings.volume * 0.006, ac.currentTime, 0.02)
+    if (master) master.gain.setTargetAtTime(active ? settings.volume * 0.006 : 0, ac.currentTime, 0.02)
   }
   function note(f: number, d: number, v: number, type: OscillatorType = 'sine', delay = 0, to = f) {
-    if (!ac) return
+    if (!master) return
     const start = ac.currentTime + delay,
       o = ac.createOscillator(),
       g = gain(0.0001, master)
@@ -67,7 +73,7 @@ export function sound(settings: Settings) {
     o.stop(start + d + 0.02)
   }
   function tick(speed: number, kind: number, rain: number, heat: number, near: number) {
-    if (!ac) return
+    if (!master) return
     const t = ac.currentTime
     rev.gain.setTargetAtTime(kind < 0 ? 0 : 0.105, t, 0.07)
     engine.frequency.setTargetAtTime([77, 56, 36, 44, 31, 68][kind] + Math.abs(speed) * 4 || 48, t, 0.07)
@@ -107,6 +113,8 @@ export function sound(settings: Settings) {
   }
   return {
     start,
+    unlock,
+    context: () => ac,
     ui,
     tick,
     volume,
@@ -115,7 +123,8 @@ export function sound(settings: Settings) {
       note(440, 0.5, 0.1, 'square')
     },
     pause() {
-      if (ac) void ac.suspend()
+      active = false
+      volume()
     },
     strike(gun: boolean, contact: boolean) {
       note(gun ? 790 : 177, gun ? 0.105 : 0.14, 0.23, gun ? 'square' : 'triangle', 0, 60)

@@ -5,6 +5,9 @@ test('Delhi driving, camera, map, jobs, soundboard and saved best', async ({ pag
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
+  await page.addInitScript(() =>
+    localStorage.setItem('bharat.circle.1.prefs', JSON.stringify({ reactions: 2 })),
+  )
   await page.goto('/?delhiqa&manual')
   await page.waitForFunction(() => window.__delhi, null, { timeout: 65000 })
   await expect(page.locator('#destination')).toHaveText('Inner Circle')
@@ -74,19 +77,34 @@ test('Delhi driving, camera, map, jobs, soundboard and saved best', async ({ pag
     return [won, g.mission.id, document.getElementById('quote').textContent]
   })
   expect(result.slice(0, 2)).toEqual([1, -1])
-  expect(result[2]).toBeTruthy()
+  expect(result[2]).toBe('')
+  expect(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').some((r) => r.name.endsWith('.mp3')),
+    ),
+  ).toBe(false)
   await press('#pause')
-  await page.getByRole('button', { name: /Meme sounds/ }).click()
-  await page.getByRole('button', { name: /18\+ Custom clips/ }).click()
-  await page.getByRole('button', { name: /^Off/ }).click()
-  await page.getByRole('button', { name: /Clean/ }).click()
-  await expect(page.getByText(/18\+ Custom clips/)).toBeVisible()
-  for (const el of await page.locator('.clip button').all()) {
-    await el.click()
-    await expect(page.locator('#clipstatus')).not.toBeEmpty()
-  }
-  await page.locator('.clip input').first().setInputFiles('src/audio/fx0.mp3')
-  await expect(page.locator('.clip').first()).toContainText('×')
+  const voice = page.getByRole('button', { name: /Meme sounds/ })
+  await voice.click()
+  await press('#declineAdult')
+  expect(await page.evaluate(() => window.__delhi.fx.enabled())).toBe(false)
+  await voice.click()
+  await press('#confirmAdult')
+  const preview = page.locator('.previews button')
+  await expect(preview).toHaveCount(8)
+  await preview.first().click()
+  await expect(page.locator('#clipstatus')).toHaveText('Near miss')
+  await preview.nth(1).click()
+  await expect(page.locator('#clipstatus')).toHaveText(/Wait 5 seconds/)
+  await press('#muteVoice')
+  expect(await page.evaluate(() => window.__delhi.fx.current)).toBeUndefined()
+  await press('#muteVoice')
+  await page.locator('#voiceVolume').fill('40')
+  await press('#disableAdult')
+  expect(await page.evaluate(() => window.__delhi.fx.enabled())).toBe(false)
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('bharat.circle.1.prefs')).voiceVolume),
+  ).toBe(40)
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('bharat.delhi.2')))
   expect(save.wins).toEqual(1)
   expect(save.best[0]).toBeGreaterThan(0)

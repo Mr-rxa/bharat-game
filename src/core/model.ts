@@ -107,18 +107,22 @@ export function shade(w: number, d: number) {
 }
 // Reuse instance slots and omit fine detail behind the camera or beyond the fog.
 export function detailRange(scene: T.Scene) {
-  const pools: { mesh: T.InstancedMesh; matrices: T.Matrix4[]; range: number }[] = []
+  // Bin scenery by 32 m cells once. Avoid scanning the entire district on camera turns.
+  const pools: { mesh: T.InstancedMesh; cells: Map<number, T.Matrix4[]>; range: number }[] = []
   scene.traverse((m) => {
     if (!(m instanceof T.InstancedMesh)) return
     if (m.count > m.instanceMatrix.count) throw Error('Batch capacity exceeded')
-    const matrices = Array.from({ length: m.count }, (_, i) => {
-      const t = new T.Matrix4()
-      m.getMatrixAt(i, t)
-      return t
-    })
+    const cells = new Map<number, T.Matrix4[]>()
+    for (let i = 0; i < m.count; i++) {
+      const matrix = new T.Matrix4()
+      m.getMatrixAt(i, matrix)
+      const key = Math.floor(matrix.elements[12] / 32) * 4096 + Math.floor(matrix.elements[14] / 32)
+      if (!cells.has(key)) cells.set(key, [])
+      cells.get(key)!.push(matrix)
+    }
     pools.push({
       mesh: m,
-      matrices,
+      cells,
       range: m.userData.distance ?? (m.geometry instanceof T.PlaneGeometry ? 100 : 69),
     })
     m.frustumCulled = false
@@ -127,22 +131,41 @@ export function detailRange(scene: T.Scene) {
     dir = new T.Vector3(),
     v = new T.Vector3(),
     fwd = new T.Vector3()
-  let behind = 10
-  return (camera: T.Camera, rearView = false) => {
+  let behind = 10,
+    previous = -1
+  return (camera: T.Camera, rearView = false, quality = 1) => {
     const rangeBehind = rearView ? 55 : 10
     camera.getWorldDirection(fwd)
-    if (behind === rangeBehind && eye.distanceToSquared(camera.position) < 9 && dir.dot(fwd) > 0.991)
+    if (
+      previous === quality &&
+      behind === rangeBehind &&
+      eye.distanceToSquared(camera.position) < 9 &&
+      dir.dot(fwd) > 0.991
+    )
       return
+    previous = quality
     behind = rangeBehind
     eye.copy(camera.position)
     dir.copy(fwd)
-    for (const { mesh, matrices, range } of pools) {
+    for (const { mesh, cells, range } of pools) {
       mesh.count = 0
-      for (const matrix of matrices) {
-        v.setFromMatrixPosition(matrix).sub(eye)
-        if (v.lengthSq() < range * range && v.dot(dir) > -behind) mesh.setMatrixAt(mesh.count++, matrix)
+      const radius = range * (quality === 0 ? 0.66 : quality === 2 ? 1.09 : 1)
+      for (let x = Math.floor((eye.x - radius) / 32); x <= Math.floor((eye.x + radius) / 32); x++) {
+        for (let z = Math.floor((eye.z - radius) / 32); z <= Math.floor((eye.z + radius) / 32); z++) {
+          const batch = cells.get(x * 4096 + z)
+          if (!batch) continue
+          for (const matrix of batch) {
+            v.setFromMatrixPosition(matrix).sub(eye)
+            if (v.lengthSq() < radius * radius && v.dot(dir) > -behind)
+              mesh.setMatrixAt(mesh.count++, matrix)
+          }
+        }
       }
-      mesh.instanceMatrix.needsUpdate = true
+      mesh.instanceMatrix.clearUpdateRanges()
+      if (mesh.count) {
+        mesh.instanceMatrix.addUpdateRange(0, 16 * mesh.count)
+        mesh.instanceMatrix.needsUpdate = true
+      }
     }
   }
 }

@@ -1,8 +1,10 @@
+import { loadFurniture } from './furniture'
+import { performanceMode } from '../core/performance'
 import stoneUrl from './plastered_wall_02.webp'
 import { cockpit } from './cockpit'
 import * as T from 'three'
 import { sound } from '../audio'
-import { kinds, reactions } from '../audio/reactions'
+import { moments, reactions } from '../audio/reactions'
 import { monsoon, climate, surfaces } from '../weather'
 import { step, dist, offset, delta } from '../core/math'
 import { detailRange } from '../core/model'
@@ -31,11 +33,12 @@ export async function start(
   _resume: boolean,
 ) {
   const loader = new T.TextureLoader()
-  const [maps, facades, leafMap, stone] = await Promise.all([
+  const [maps, facades, leafMap, stone, props] = await Promise.all([
     surfaces(),
     loader.loadAsync(facadeUrl),
     loader.loadAsync(leafUrl),
     loader.loadAsync(stoneUrl),
+    loadFurniture(loader),
   ])
   const canvas = $('game') as HTMLCanvasElement
   const renderer = new T.WebGLRenderer({
@@ -67,7 +70,7 @@ export async function start(
       lanterns,
       flag,
       atlas: cityTexture,
-    } = buildCity(scene, facades, leafMap, stone),
+    } = buildCity(scene, facades, leafMap, stone, props),
     lod = detailRange(scene)
   const player = await controller(scene, walls, true, fixtures),
     { c, pos, rides } = player
@@ -86,8 +89,10 @@ export async function start(
     profile.wear = rides.map((r) => r.state.wear)
     return game.save()
   }
-  const nearby = () =>
-    road.cars
+  const nearby = () => {
+    if (player.ride()) return
+    const own = player.nearest(pos)
+    const car = road.cars
       .filter((v) => !v.hidden && v.speed < 9 && dist(pos, v) < 4.65)
       .sort(
         (a, b) =>
@@ -95,14 +100,17 @@ export async function start(
           Number(b.held) - Number(a.held) ||
           dist(pos, a) - dist(pos, b),
       )[0]
+    // A passing car should not replace Ride beside a parked vehicle.
+    if (car && !car.unlocked && !car.held && own >= 0 && dist(pos, rides[own].p) <= dist(pos, car)) return
+    return car
+  }
   const hud = dashboard(scene, player, settings, game),
     { h, tell } = hud
-  const fx = reactions(settings, (s) => hud.banner('quote', s))
+  const fx = reactions(settings, (s) => hud.banner('quote', s), audio.context)
+  const detect = moments()
   const fight = brawl(scene, walls, player, game, hud, audio, fx, road, () => {
-    const level = police.h.level
-    if (!level) police.h.grace = 0
+    if (!police.h.level) police.h.grace = 0
     police.offense(player)
-    if (police.h.level > level) signal = 2.5
   })
   function toggleFight(arena = false) {
     if (fight.state.active) {
@@ -124,25 +132,17 @@ export async function start(
   let time = 0,
     sky = 0,
     playing = false,
-    signal = 0,
     shake = 0,
     previous = 0
+  const perf = performanceMode(settings, renderer)
   function apply() {
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(
-      Math.min(
-        devicePixelRatio,
-        [0.68, 1, 1.45][settings.quality],
-        Math.sqrt(2160000 / (innerWidth * innerHeight)),
-      ),
-    )
-    renderer.setSize(innerWidth, innerHeight)
-    renderer.shadowMap.enabled = !!settings.quality
-    renderer.shadowMap.needsUpdate = true
+    perf.apply()
     c.level = profile.level + 1
     document.documentElement.lang = settings.lang ? 'hi' : 'en'
     audio.volume()
+    fx.volume()
     if (!playing && document.getElementById('hud')?.hidden) renderer.render(scene, camera)
   }
   function mount(i: number) {
@@ -346,58 +346,6 @@ export async function start(
     }).disabled = profile.cash < 100 || !rides.some((v) => v.state.wear)
     back()
   }
-  function soundboard() {
-    const el = open(
-      h('Meme reactions', 'मीम संवाद'),
-      `<p>${h('Hindi by Sonali Ekka, from Do Sakhiyan on LibriVox. 18+ includes strong language on crashes and losses. Choose Clean to disable it or add personal clips. Up to 2 MB and 8 seconds.', 'लिब्रीवॉक्स पर दो सखियाँ से सोनाली एक्का की आवाज़। 18+ में गालियाँ हैं। इनसे बचने के लिए साफ़ चुनें। अधिकतम 2 MB, पहले 8 सेकंड।')}</p>`,
-    )
-    const opts = [
-      h('Off', 'बंद'),
-      h('Clean', 'साफ़'),
-      h('18+ Custom clips + strong language', '18+ गालियाँ और अपनी आवाज़'),
-    ]
-    button(
-      opts[settings.reactions] + '   ⇄',
-      () => {
-        settings.reactions = (settings.reactions + 1) % 3
-        write(key + '.prefs', settings)
-        soundboard()
-      },
-      true,
-    )
-    const status = document.createElement('p')
-    kinds.forEach((kind, i) => {
-      const row = document.createElement('div')
-      row.className = 'clip'
-      row.innerHTML = `<button>▶  ${h(kind, ['टक्कर', 'जीत', 'हार', 'पुलिस', 'शुरुआत', 'पहला वार', 'चालक हारा', 'नाइट्रो', 'अंतिम द्वार'][i])}</button>${settings.reactions === 2 ? '<label>+ MP3<input type="file" accept="audio/*"></label>' : ''}${fx.custom.urls.has(i) ? '<button>×</button>' : ''}`
-      row.querySelector('button')!.onclick = () => {
-        fx.play(i, true)
-        status.textContent = settings.reactions ? $('quote').textContent : opts[0]
-      }
-      const file = row.querySelector('input')
-      if (file)
-        file.onchange = async () => {
-          const blob = file.files?.[0]
-          if (!blob) return
-          if (blob.size > 2e6 || !blob.type.startsWith('audio/')) {
-            status.textContent = h('Choose audio under 2 MB', '2 MB से कम ऑडियो चुनें')
-            return
-          }
-          const saved = await fx.custom.import(i, blob)
-          soundboard()
-          if (!saved) $('clipstatus').textContent = h('Session only', 'इस खेल तक')
-        }
-      if (fx.custom.urls.has(i))
-        row.querySelectorAll('button')[1].onclick = async () => {
-          await fx.custom.import(i)
-          soundboard()
-        }
-      el.append(row)
-    })
-    status.id = 'clipstatus'
-    el.append(status)
-    back()
-  }
   function atlas() {
     hud.recalc()
     const busy = mission.id >= 0 || race.state.active
@@ -494,7 +442,6 @@ export async function start(
             if (job.heat) {
               police.h.grace = 0
               police.offense(player)
-              fx.play(3)
             }
           },
         ).id = 'job' + i
@@ -510,9 +457,13 @@ export async function start(
     save,
     apply,
     () => location.reload(),
+    fx,
   )
   function pauseMenu() {
-    open(h('Paused', 'विराम'))
+    open(
+      h('Paused', 'विराम'),
+      `<p>${h('Raunak Verma · Delhi roast YouTuber. On foot, tap Vlog or press B to pose.', 'रौनक वर्मा · दिल्ली का रोस्ट यूट्यूबर। पैदल व्लॉग दबाएँ या B चुनें।')}</p>`,
+    )
     button(h('Resume', 'जारी रखें'), play, true)
     button(h('Map & Street View', 'नक्शा और स्ट्रीट व्यू'), atlas)
     if (fight.state.active)
@@ -522,7 +473,7 @@ export async function start(
       })
     else button(h('Street events', 'इवेंट'), board)
     button(h('Garage', 'गैराज'), garage)
-    button(h('Meme sounds  ·  18+', 'मीम आवाज़ें  ·  18+'), soundboard)
+    button(h('Meme sounds  ·  18+', 'मीम आवाज़ें  ·  18+'), () => menus.voicePanel(pauseMenu))
     button(h('Settings & controls', 'सेटिंग्स और नियंत्रण'), () => menus.settings(pauseMenu))
     button(h('Return to depot  ·  end job', 'गैराज लौटें  ·  काम छोड़ें'), () => {
       depot()
@@ -571,6 +522,23 @@ export async function start(
   $('fight').onclick = () => toggleFight()
   $('weapon').onclick = () => fight.change()
   $('attack').addEventListener('pointerdown', fight.tap)
+  const vlog = () => {
+    if (player.ride() || fight.state.active || mission.id >= 0 || police.h.level || race.state.active)
+      return
+    if (player.actor.filming) {
+      player.actor.stopVlog()
+      return
+    }
+    if (c.speed || pos.y > 0.05) {
+      tell(h('Stand still to vlog', 'व्लॉग के लिए रुकें'))
+      return
+    }
+    c.first = false
+    c.heading = c.yaw + Math.PI
+    player.actor.vlog()
+    audio.ui()
+  }
+  $('vlog').onclick = vlog
   $('camera').onclick = cameraMode
   $('mission').onclick = $('map').onclick = atlas
   $('jobs').onclick = board
@@ -588,6 +556,7 @@ export async function start(
     if (e.code === 'KeyQ') fight.change()
     if (e.code === 'KeyX' && fight.state.active) fight.tap()
     if (e.code === 'KeyV') cameraMode()
+    if (e.code === 'KeyB') vlog()
     if (e.code === 'KeyM') atlas()
     if (e.code === 'KeyJ') board()
     if (e.code === 'KeyG') garage()
@@ -634,7 +603,6 @@ export async function start(
       boost = Math.max(0, boost - step * 28)
       if (!boost) boosting = false
     } else boost = Math.min(100, boost + step * 4)
-    if (!c.turbo && boosting && player.ride() && !countdown) fx.play(7)
     c.turbo = boosting && !!player.ride() && !countdown
     const wasRacing = race.state.active
     road.racing(wasRacing)
@@ -656,7 +624,19 @@ export async function start(
     fight.tick(k.fire, k.guard)
     time += step
     sky += step
-    signal -= step
+    const moment = fx.enabled()
+      ? detect(
+          player.bounds(),
+          pos.y,
+          !!player.ride(),
+          c.speed,
+          c.impact,
+          police.h.level,
+          obstacles,
+          road.pedestrians.people,
+          wasRacing || fight.state.active || mission.id >= 0,
+        )
+      : undefined
     const parked = player.parked()
     road.update(
       time,
@@ -699,24 +679,20 @@ export async function start(
     if (c.impact) {
       save()
       audio.hit()
-      fx.play(0)
       shake = 0.28
     }
     shake = Math.max(0, shake - step)
-    const old = police.h.level
     const result = wasRacing ? '' : police.update(player, time, [...parked, ...traffic()])
-    if (old < police.h.level) signal = 2.5
-    if (signal > 0 && signal <= step && police.h.level) fx.play(3)
     if (result === 'fine') {
       if (fight.state.active) fight.clear()
       profile.cash = Math.max(0, profile.cash - 100)
       tell(h('Caught  ·  Fine up to ₹100', 'पकड़े गए  ·  जुर्माना ₹100 तक'))
-      fx.play(2)
+      void fx.play('fail')
       save()
     }
     if (result === 'escape') {
       tell(h('Patrol lost', 'पुलिस से बच गए'))
-      fx.play(1)
+      void fx.play('pass')
     }
     const visited = wasRacing ? -1 : game.visit(pos)
     if (visited > 0) tell(spots[visited].name[settings.lang] + '  +₹75')
@@ -735,7 +711,7 @@ export async function start(
     }
     if (event === 'fail') {
       tell(h('Job failed  ·  J to retry', 'काम असफल  ·  J फिर खेलें'))
-      fx.play(2)
+      void fx.play('fail')
     }
     if (typeof event === 'object') {
       tell(
@@ -746,8 +722,9 @@ export async function start(
           event.pay,
         4600,
       )
-      fx.play(1)
+      void fx.play('pass')
     }
+    if (moment) void fx.play(moment)
   }
   function render(dt: number) {
     flag(time)
@@ -767,7 +744,8 @@ export async function start(
     }
     lod(
       camera,
-      c.first && c.mounted >= 2 && c.mounted <= 4 && camera.aspect > 0.88 && settings.quality > 0,
+      c.first && c.mounted >= 2 && c.mounted <= 4 && camera.aspect > 0.88 && perf.quality() > 0,
+      perf.quality(),
     )
     hud.update(
       time,
@@ -781,16 +759,19 @@ export async function start(
     $('nitro').style.setProperty('--charge', boost + '%')
     $('hud').classList.toggle('turbo', c.turbo)
     polish(camera, sky, c.turbo, turn)
-    const fov =
-      (c.first ? 72 : 56) +
-      (camera.aspect < 0.75 ? 9 : 0) +
-      Math.min(10, Math.abs(c.speed) * 0.27) +
-      (c.turbo ? 6 : 0)
+    const fov = player.actor.filming
+      ? camera.aspect < 0.8
+        ? 28
+        : 32
+      : (c.first ? 72 : 56) +
+        (camera.aspect < 0.75 ? 9 : 0) +
+        Math.min(10, Math.abs(c.speed) * 0.27) +
+        (c.turbo ? 6 : 0)
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 8)
     camera.updateProjectionMatrix()
-    weather.update(camera, sky, settings.quality)
-    interior(camera, turn, sky, settings.quality, panels[c.mounted]?.coat ?? panels[3].coat)
-    ;(scene.fog as T.FogExp2).density *= 0.44
+    weather.update(camera, sky, perf.quality())
+    interior(camera, turn, sky, perf.quality(), panels[c.mounted]?.coat ?? panels[3].coat)
+    ;(scene.fog as T.FogExp2).density *= perf.quality() === 0 ? 0.68 : 0.48
     audio.tick(
       c.speed,
       c.mounted,
@@ -805,6 +786,7 @@ export async function start(
     const dt = Math.min(0.15, (now - previous) / 1000)
     previous = now
     if (playing) {
+      perf.frame(now)
       acc += dt
       while (acc >= step) {
         tick()

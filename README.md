@@ -2,7 +2,7 @@
 
 [Play in your browser](https://mr-rxa.github.io/bharat-game/)
 
-**18+ audio is enabled on first launch.** Choose Settings → Meme reactions → Clean or Off before playing to avoid strong language. Existing choices are preserved.
+**Meme audio starts off every time.** To hear the synthetic Hindi lines, open Pause → Meme sounds and confirm you are 18 or older.
 
 ![Dilli LX on Inner Circle at sunset](docs/qa/InnerCircle.jpg)
 
@@ -12,6 +12,7 @@ Choose **Play Delhi** to start free roam in Connaught Place. New players start i
 | --- | --- | --- |
 | Drive | WASD or arrows | Left and right arrows steer. Hold the gold pedal for gas. The other pedal brakes, then reverses. |
 | Walk | WASD or arrows | Left stick |
+| Vlog pose in free roam | B while standing still on foot | Vlog |
 | Nitro | Hold N | Hold N₂O |
 | Ready or holster weapons | F | Weapons or Holster |
 | Strike, guard, switch weapons | Hold X, hold C, tap Q or 1–5 | Hit or Fire, Block, weapon button |
@@ -57,7 +58,11 @@ In free roam, crashes, missed swings and traffic fines leave the wanted level un
 
 **Other events.** Try Circle Sprint, stop your auto at both pins in Last Metro, deliver Chai Express without damage, shake a tail or race Delhi After Dark. Timers scale with route length from your starting point. Best times, landmark visits, wins, earnings, engine upgrades and last completed destination save locally. A reload ends the active job and restarts you at your depot.
 
-**Sound.** The 18+ mode mixes two English reactions with strong language into crash and defeat events. The six bundled Hindi voice clips use [Sonali Ekka’s reading of Do Sakhiyan](https://librivox.org/do-sakhiyan-by-premchand/). In Pause → Meme sounds, choose Clean for the recordings, Off for silence from event reactions, or 18+ Custom clips for personal audio overrides. Clean uses the Hindi recordings and leaves out the English profanity. Choose files you have rights to, up to 2 MB. The nine slots cover crashes, wins, losses, pursuits, starts, first hits, defeated drivers, nitro and the final race gate. Only the first eight seconds play. Remove an override with ×. See [recording sources and timestamps](CREDITS.md).
+**Meet [Raunak Verma](docs/qa/Raunak.jpg).** The fictional Delhi roast YouTuber wears a rust jacket with a microphone patch and carries a teal phone. Exit the car and tap Vlog while standing still with your weapons holstered. The selfie animation is cosmetic. It doesn’t access your camera or microphone. The classic story keeps its original courier.
+
+**Sound.** The new lines cover near misses, crashes, pedestrian bumps, police pursuits, falls, idling, mission wins and mission failures. Each event has three variants. Only one line can play at a time, with a five-second gap between starts and no immediate repeat for the same event. Use the 18+ panel to mute, set voice volume or disable reactions. In-game previews share the same cooldown. The old personal audio slots and recorded voices are retired. See [credits](CREDITS.md) and [lines](src/audio/lines.json).
+
+**Graphics.** The new Auto default starts at Balanced. It adjusts resolution, shadows, reflections and clutter distance toward a target of 30 FPS. Use Settings → FPS overlay to check the current speed and preset. The [throttled test](docs/TEST_REPORT.md) used software rendering and missed the target. Physical phone performance remains unverified. See [Delhi at night](docs/qa/DelhiNight.jpg).
 
 ## Monsoon Circle story
 
@@ -95,7 +100,7 @@ npm ci
 npm run dev
 ```
 
-Open the printed local URL. Use Low graphics to reduce pixel count and disable reflections and directional shadows. The default Balanced setting uses a capped pixel ratio and cached lighting. High increases resolution and refreshes puddles more frequently. Select High before loading Delhi to enable multisample antialiasing on supported devices.
+Open the printed local URL. Use Low graphics to reduce pixel count and disable reflections and directional shadows. Balanced uses a capped pixel ratio and cached lighting. High increases resolution and refreshes puddles more frequently. Select High before loading Delhi to enable multisample antialiasing on supported devices.
 
 ```sh
 npm test
@@ -106,6 +111,8 @@ npm run smoke
 npm run soak
 node tests/delhi-soak.mjs
 node tests/patrol.mjs
+node tests/voice-check.mjs
+node tests/mobile-perf.mjs
 npm run preview
 ```
 

@@ -290,6 +290,7 @@ export function brawl(
       (_, i) => c.yaw + ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI) / 8,
     )
     const free = angles.find((a) => [-0.34, 0, 0.34].every((b) => cast(pos, a + b, 9, walls, 0.5) > 7))
+    actor.stopVlog()
     c.first = false
     if (arena) c.yaw = c.heading = free ?? c.yaw
     c.pitch = 0.18
@@ -319,7 +320,7 @@ export function brawl(
     }
     wave()
     tell(h('Red ring? Tap Block to counter.', 'लाल घेरा दिखते ही रोकें।'), 2000)
-    fx.play(4)
+    audio.ui()
   }
   function finish(win: boolean) {
     const prize = win ? 600 + state.best * 25 + Math.min(3, game.profile.winsFight) * 150 : 0
@@ -338,7 +339,7 @@ export function brawl(
         state.best,
       4200,
     )
-    fx.play(win ? 1 : 2)
+    void fx.play(win ? 'pass' : 'fall')
   }
   function change(slot?: number) {
     if (!state.active) return
@@ -535,7 +536,6 @@ export function brawl(
         if (ranged) c.yaw += delta(a, c.yaw) * 0.32
         if (!state.arena && enemy.life === enemy.maxLife) {
           onAssault()
-          fx.play(5)
         }
         enemy.life = Math.max(0, enemy.life - w.damage)
         enemy.stun = ranged ? 0.09 : 0.29
@@ -559,7 +559,7 @@ export function brawl(
           if (driver) {
             driver.unlocked = true
             driver = undefined
-            fx.play(6)
+            audio.ui()
             tell(h('Driver down  ·  Take ride (E)', 'चालक हारा  ·  गाड़ी लें (E)'), 3000)
           }
         }

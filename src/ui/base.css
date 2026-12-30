@@ -472,3 +472,28 @@ input[type='range'] {
     font-size: 10px;
   }
 }
+
+.previews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.dialog .previews button {
+  margin: 0;
+  font-size: 14px;
+  padding: 12px 10px;
+}
+#fps {
+  position: fixed;
+  top: env(safe-area-inset-top, 0);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #061418d9;
+  color: #9cfdd6;
+  border-radius: 0 0 7px 7px;
+  padding: 3px 8px;
+  font: 600 11px monospace;
+  pointer-events: none;
+  z-index: 12;
+  white-space: nowrap;
+}

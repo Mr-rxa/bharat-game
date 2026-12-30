@@ -570,3 +570,24 @@
     right: 195px;
   }
 }
+
+#hud.delhi #vlog {
+  right: var(--pad);
+  top: calc(var(--pad) + 151px);
+  padding: 9px 14px;
+  color: #9bffdf;
+  font-weight: 800;
+  font-size: 14px;
+  background: #123337ed;
+}
+@media (max-width: 610px) {
+  #hud.delhi #vlog {
+    top: calc(var(--pad) + 130px);
+  }
+}
+@media (max-height: 450px) and (min-width: 611px) {
+  #hud.delhi #vlog {
+    right: calc(var(--pad) + 112px);
+    top: calc(var(--pad) + 101px);
+  }
+}

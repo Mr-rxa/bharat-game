@@ -1,0 +1,42 @@
+{
+  "near": [
+    ["अबे! एक बाल और, सीधा अस्पताल।", "Abe! Ek baal aur, seedha aspataal."],
+    ["ओ तेरी! शीशा बचा, इज़्ज़त गई।", "O teri! Sheesha bacha, izzat gayi."],
+    ["साले, हवा का भी चालान काटेगा?", "Saale, hawa ka bhi chaalaan kaatega?"]
+  ],
+  "crash": [
+    ["धत्त तेरी! किश्तें अभी बाकी हैं।", "Dhatt teri! Kishtein abhi baaki hain."],
+    ["अबे गधे, ब्रेक सजावट के लिए है?", "Abe gadhe, brake sajaawat ke liye hai?"],
+    ["वाह! बम्पर का पापड़ बना दिया।", "Waah! Bumper ka papad bana diya."]
+  ],
+  "bump": [
+    ["अरे यार, लगी तो नहीं?", "Arre yaar, lagi toh nahin?"],
+    ["अबे ढक्कन, सड़क पे लोग भी हैं!", "Abe dhakkan, sadak pe log bhi hain!"],
+    ["माफ़ करना दोस्त, गलती मेरी।", "Maaf karna dost, galti meri."]
+  ],
+  "chase": [
+    ["लो साला, बारात भी आ गई।", "Lo saala, baraat bhi aa gayi."],
+    ["ओ तेरी! पुलिस भी सब्सक्राइबर है?", "O teri! Police bhi subscriber hai?"],
+    ["अबे भाग! ये सेल्फ़ी नहीं माँग रहे।", "Abe bhaag! Ye selfie nahin maang rahe."]
+  ],
+  "fall": [
+    ["धत्त! कमर की चटनी बन गई।", "Dhatt! Kamar ki chutney ban gayi."],
+    ["ज़मीन से मिलिए, मेरी पुरानी दोस्त।", "Zameen se miliye, meri puraani dost."],
+    ["अबे यार, ये वाला काट देना।", "Abe yaar, ye waala kaat dena."]
+  ],
+  "idle": [
+    ["अबे, चाय बनाने गया है क्या?", "Abe, chai banaane gaya hai kya?"],
+    ["इतनी खामोशी? कमेंट बंद हैं क्या?", "Itni khaamoshi? Comment band hain kya?"],
+    ["यार, इससे तेज़ तो मेरी दादी हैं।", "Yaar, isse tez toh meri daadi hain."]
+  ],
+  "pass": [
+    ["लो भाई, आज तो हुनर निकल आया!", "Lo bhai, aaj toh hunar nikal aaya!"],
+    ["साला, पहली बार में? रिकॉर्ड कर लिया?", "Saala, pehli baar mein? Record kar liya?"],
+    ["पैसे आ गए! आज पनीर चलेगा।", "Paise aa gaye! Aaj paneer chalega."]
+  ],
+  "fail": [
+    ["क्या बकवास है! एक और मौका दे।", "Kya bakwaas hai! Ek aur mauka de."],
+    ["वाह रौनक, अपनी ही बेइज़्ज़ती करवा ली।", "Waah Raunak, apni hi beizzati karwa li."],
+    ["अबे, इसे तो सपना ही मान लेते हैं।", "Abe, ise toh sapna hi maan lete hain."]
+  ]
+}

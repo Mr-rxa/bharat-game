@@ -1,5 +1,33 @@
 # Verification of BHARAT · Delhi Streets
 
+## Raunak and adaptive graphics
+
+[Inner Circle](qa/InnerCircle.jpg) · [Rain at night](qa/DelhiNight.jpg) · [Vlog pose](qa/Raunak.jpg) · [Frame data](qa/phone-perf.json) · [Simulation samples](qa/raunak-soak.json)
+
+**30 FPS remains unverified on phones.** In Linux Chromium 156 with a mobile viewport (844 × 390 CSS pixels, DPR 2, touch, Android user agent), the software renderer averaged **3.91 FPS** with 4× CPU throttling. The 95th percentile frame interval was 483 ms. Auto reached Eco with a 455 × 210 drawing buffer. No console or page errors were recorded. This missed the target in emulation. SwiftShader uses the host CPU for graphics. It cannot establish performance on a mid-range Android GPU.
+
+Run `node tests/mobile-perf.mjs` against the production build without other browser tests running. The test throttles gameplay after startup, waits nine seconds, holds the accelerator via touch and samples 59 frame intervals in this run (15.1 seconds). The overlay reports a shorter window. This measurement preceded the change to on-foot vehicle selection. The simulation below also preceded that change.
+
+| Check | Result |
+| --- | --- |
+| Unit tests, strict TypeScript, Vite and dependency audit | 23 unit tests passed, builds passed, audit reported zero vulnerabilities. |
+| Production smoke test | Delhi and classic story launched. No browser errors in the test. The HTML and assets total 3,991,643 bytes before HTTP compression. Largest JS file 581.08 kB, 155.68 kB gzip. Delhi skips the story physics binary. |
+| Delhi simulation | 600 simulated seconds across 20 positions. At most 120 main-view draw calls and 152,948 triangles. Maximum traffic wait 18 seconds. Collected heap grew 128,952 bytes between 330 and 600 simulated seconds. No errors. |
+| Patrol | Red light deducted ₹150 without dispatching police. A blocked patrol made 19 route requests in 600 steps. |
+| Touch controls | The first run exposed a passing driver taking priority over the parked car after a vlog. Fixed selection and repeated the touch check through boarding, steering, fighting and racing. |
+| Consent and audio | The phone test starts with an old enabled preference and observes no speech or MP3 requests until confirmation. It checks decline, preview, cooldown, mute, volume, disable and job saves. |
+| Production voice check | `node tests/voice-check.mjs` used touch and Web Audio with normal autoplay rules. Eight previews started in a running context at least five seconds apart. All 24 MP3s decoded, with durations between 1.94 and 3.19 seconds. Reload required fresh confirmation. No console or page errors. |
+| Standalone HTML | `npm run offline` produced a 4,979,291-byte page with all resources embedded. |
+
+The browser suite runs with `npm run e2e` on phone and wide profiles. The simultaneous touch test applies only to the phone profile. The GitHub Actions run for this revision records the complete result.
+
+**Limits.** Buildings retain simplified OSM outlines and mostly estimated heights. The sky and façades represent the atmosphere of the district. They are not street photography of the site. The models are reduced for the web and the synthetic Hindi has an electronic sound. Event detection includes an on-foot landing after rising more than 0.68 m. A busy voice channel drops another event instead of queueing it. The tests cover event selection and playback separately. They do not exercise every possible combination of activities. No physical phone, iOS Safari, sustained thermal test, cellular network test or native-speaker listening panel was used.
+
+## Historical results from earlier revisions
+
+Earlier audio controls, file sizes, screenshots and test counts below describe those revisions only.
+
+
 ## Mapped landmarks and free roam
 
 [Inner Circle](qa/InnerCircle.jpg) · [Rajiv Chowk Gate 2](qa/RajivChowk.jpg) · [Driver encounter](qa/Driver.jpg)

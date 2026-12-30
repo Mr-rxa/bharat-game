@@ -34,6 +34,17 @@ test('mobile steering and pedals, six rides, street combat and a rival race', as
         ko: d.fight.state.kos,
       }
     }, n)
+  await page.locator('#interact').tap()
+  await run(10)
+  await page.locator('#vlog').tap()
+  await run(30)
+  const filming = () => page.evaluate(() => window.__delhi.player.actor.filming)
+  expect(await filming()).toBe(true)
+  await run(190)
+  expect(await filming()).toBe(false)
+  await expect(page.locator('#interact')).toHaveText('Ride')
+  await page.locator('#interact').tap()
+  expect((await run(5)).mounted).toBe(3)
   await hold('gas', 'right')
   const k = await page.evaluate(() => window.__delhi.keys.read())
   expect(k.up).toBe(1)
