@@ -127,16 +127,20 @@ export function detailRange(scene: T.Scene) {
     dir = new T.Vector3(),
     v = new T.Vector3(),
     fwd = new T.Vector3()
-  return (camera: T.Camera) => {
+  let behind = 10
+  return (camera: T.Camera, rearView = false) => {
+    const rangeBehind = rearView ? 55 : 10
     camera.getWorldDirection(fwd)
-    if (eye.distanceToSquared(camera.position) < 9 && dir.dot(fwd) > 0.991) return
+    if (behind === rangeBehind && eye.distanceToSquared(camera.position) < 9 && dir.dot(fwd) > 0.991)
+      return
+    behind = rangeBehind
     eye.copy(camera.position)
     dir.copy(fwd)
     for (const { mesh, matrices, range } of pools) {
       mesh.count = 0
       for (const matrix of matrices) {
         v.setFromMatrixPosition(matrix).sub(eye)
-        if (v.lengthSq() < range * range && v.dot(dir) > -10) mesh.setMatrixAt(mesh.count++, matrix)
+        if (v.lengthSq() < range * range && v.dot(dir) > -behind) mesh.setMatrixAt(mesh.count++, matrix)
       }
       mesh.instanceMatrix.needsUpdate = true
     }

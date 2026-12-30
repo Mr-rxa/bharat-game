@@ -216,3 +216,19 @@ it('distinguishes a one-way road from its reverse and debounces a wrong-way tick
     'wrong',
   ])
 })
+
+import { Box3 } from 'three'
+import { vehicle } from '../src/vehicles/design'
+it('keeps the curved saloon, mirrors, tyres and exhaust within its collision footprint', () => {
+  const collision = box({ x: 0, z: 0 }, 0, 'sedan')
+  for (const lite of [true, false]) {
+    const car = vehicle('sedan', undefined, false, lite)
+    const bounds = new Box3().setFromObject(car, true)
+    for (const edge of [bounds.min, bounds.max]) {
+      expect(Math.abs(edge.x)).toBeLessThanOrEqual(collision.w + 0.001)
+      expect(Math.abs(edge.z)).toBeLessThanOrEqual(collision.l + 0.001)
+    }
+    expect(bounds.min.y).toBeCloseTo(0, 2)
+    expect(car.children.filter((c) => c.name === 'wheel')).toHaveLength(lite ? 0 : 4)
+  }
+})

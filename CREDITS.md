@@ -40,3 +40,9 @@ The default 18+ mode includes the following existing voice recordings, both mark
 
 - Crash, `src/audio/shock.mp3` — [Oh Shit Silly by BlockFrog](https://freesound.org/people/BlockFrog/sounds/724976/), first 2.36 seconds.
 - Loss, `src/audio/disbelief.mp3` — [saying wtf by Magic-Cap](https://freesound.org/people/Magic-Cap/sounds/412869/), from 3.55 to 5.20 seconds.
+
+## Delhi graphics update
+
+- [Asphalt 02](https://polyhaven.com/a/asphalt_02) and [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) are [Poly Haven CC0 assets](https://polyhaven.com/license). The game uses a reduced greyscale diffuse map for road detail and the upper hemisphere of the panorama for clouds and vehicle reflections. Both are local WebP files.
+- The eight fictional shopfronts and neem canopy were created with OpenAI image generation and encoded as WebP for the game. The panorama comes from a different location. The storefronts and foliage do not document specific premises or trees.
+- The vehicle shells, trim, lamps, dashboard, instruments and articulated pedestrian geometry were built in code for BHARAT.

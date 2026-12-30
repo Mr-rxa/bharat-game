@@ -119,19 +119,22 @@ export function streetscape(scene: T.Scene, near: (p: Point) => Box[]) {
         oldX = car.x,
         oldZ = car.z
       const e = car.edge
+      const sin = Math.sin(car.yaw),
+        cos = Math.cos(car.yaw)
       const blocked = (q: Point) => {
         const dx = q.x - car.x,
           dz = q.z - car.z
-        const ahead = dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw)
+        const ahead = dx * sin + dz * cos
         return (
           ahead > 0.06 &&
           ahead < 5.35 + (car.speed * car.speed) / 29 &&
-          Math.abs(dx * Math.cos(car.yaw) - dz * Math.sin(car.yaw)) < 1.94
+          Math.abs(dx * cos - dz * sin) < 1.94
         )
       }
       const brake =
         blocked(p) ||
         parked.some(blocked) ||
+        pedestrians.people.some(blocked) ||
         cars.some((v) => v !== car && !v.hidden && blocked(v)) ||
         (poles.has(e) &&
           signal(e, t) !== 'green' &&

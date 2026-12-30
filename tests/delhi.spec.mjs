@@ -10,6 +10,30 @@ test('Delhi driving, camera, map, jobs, soundboard and saved best', async ({ pag
   await expect(page.locator('#destination')).toHaveText('Inner Circle')
   const press = async (s) =>
     info.project.name === 'phone' ? page.locator(s).tap() : page.locator(s).click()
+  const scenery = await page.evaluate(() => {
+    const d = window.__delhi
+    const w = d.road.pedestrians.people.find(
+      (n) => Math.hypot(n.x - d.player.pos.x, n.z - d.player.pos.z) < 75 && n.yieldTime === 0,
+    )
+    const before = { x: w.x, z: w.z }
+    const driver = { x: w.x - 0.2, z: w.z - 6, yaw: 0, w: 1.18, l: 2.4 }
+    const crowd = d.road.pedestrians
+    crowd.update(d.player.pos, 0, [], [driver])
+    const still = w.yieldTime
+    crowd.update(d.player.pos, 12, [], [driver])
+    const moving = w.yieldTime
+    const lights = []
+    for (const t of [84, 252, 0]) {
+      d.setTime(t)
+      lights.push(d.renderer.info.render.calls)
+    }
+    return { still, moving, jump: w.jump, lights, step: Math.hypot(w.x - before.x, w.z - before.z) }
+  })
+  expect(scenery.still).toBe(0)
+  expect(scenery.moving).toBeGreaterThan(0)
+  expect(scenery.jump).toBe(0)
+  expect(scenery.step).toBeLessThan(1)
+  expect(scenery.lights.every((n) => n > 10 && n < 200)).toBeTruthy()
   await press('#camera')
   await page.keyboard.down('w')
   const check = await page.evaluate(() => {

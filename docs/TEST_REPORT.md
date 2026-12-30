@@ -1,6 +1,24 @@
 # Verification of BHARAT · Delhi Streets
 
-## Road physics and mobile loading
+## Delhi graphics, cockpit and pedestrians
+
+[Inner Circle](qa/InnerCircle.jpg) · [Inside the car](qa/Cockpit.jpg) · [Portrait](qa/PortraitDrive.jpg) · [Prior release](qa/Delhi.jpg)
+
+The tests used Linux, Node 24, Chromium and SwiftShader. The phone profile emulates touch input and viewport dimensions. Physical Android and iOS hardware, sustained frame rate and mobile network speed remain unmeasured.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 20 passed. The new test checks that both sedan models meet the ground and stay inside the body used for collisions. |
+| `npm run build` and `npm run smoke` | TypeScript and Vite passed. 3,465,804 bytes across the test's production file list, up 344,212 bytes. Largest JS chunk about 567 kB raw and 150 kB gzip. Both campaigns started without console errors. The Delhi start skipped the Story WASM download. Production contains neither development hook. |
+| `node tests/delhi-soak.mjs` | [20 samples](qa/visuals-soak.json) across 600 simulated seconds. The main view peaked at 93 draw calls and 138,702 triangles. The longest sampled traffic wait was 18 seconds, the local traffic recycling threshold. Collected heap moved from 30,782,688 bytes at 330 seconds to 30,967,504 at 600 seconds. No browser errors. |
+| `node tests/patrol.mjs` | Ran the red light, incurred a ₹150 fine, and received two responding units. A blocked patrol requested a route 19 times in 600 ticks. |
+| `npm run e2e` | 15 passed on the clean rerun. The desktop project skipped one mobile-only case. Both projects completed the story and the full racing lap. The phone project also covered two-finger driving, rotation and combat. |
+| `npm run offline` | The 4,316,942-byte HTML opened over local HTTP. Only the single document was requested through first drive. Verified portrait, rotation, cockpit, adult audio playback, motorcycle selection, combat and duel launch without browser errors. |
+| `npm audit` | Zero reported vulnerabilities. |
+
+The new browser checks render night, daytime and sunset and verify that a nearby pedestrian reacts to a driver approaching at 12 m/s and stays grounded. The renderer counts describe one main pass. Reflections and the optional rear camera cost additional passes. The rear camera draws at most about six times a second on wider screens. Low disables the live mirror, directional shadows and wet reflections.
+
+## Previous release · Road physics and mobile loading
 
 Checked on Linux with Chromium, Playwright, SwiftShader and Node 24. [Red-light response](qa/Patrol.jpg) · [Street](qa/Delhi.jpg) · [Motorcycle duel](qa/Duel.jpg)
 
